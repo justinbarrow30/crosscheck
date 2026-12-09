@@ -1,0 +1,31 @@
+{
+ "_about": "Written by hand on 2026-12-08 from reading the documents, before the Phase 3 code was run. Traps: the signing dates differ from the effective dates; amendment 1 mentions the date of the schedule it amends as well as its own; the draft has no effective date and must not replace anything; the customer's own 24-hour duty must not be replaced by an amendment of our duty; the Pellucid documents have no signature block, so their signed status is unknown, not executed.",
+ "customer_documents": {
+  "Sorrel Grocers Ltd": ["eval/contract_sets/sorrel security schedule.txt", "eval/contract_sets/sorrel amendment 1.txt", "eval/contract_sets/sorrel amendment 2 draft.txt"],
+  "Pellucid Systems GmbH": ["eval/pellucid contract.txt", "eval/pellucid amendment.txt"]
+ },
+ "documents": {
+  "eval/contract_sets/sorrel security schedule.txt": {"role": "schedule", "signed_status": "executed", "effective_date": "2025-03-01", "amends": null},
+  "eval/contract_sets/sorrel amendment 1.txt": {"role": "amendment", "signed_status": "executed", "effective_date": "2026-02-01", "amends": "eval/contract_sets/sorrel security schedule.txt"},
+  "eval/contract_sets/sorrel amendment 2 draft.txt": {"role": "amendment", "signed_status": "draft", "effective_date": null, "amends": "eval/contract_sets/sorrel security schedule.txt"},
+  "eval/pellucid contract.txt": {"role": "dpa", "signed_status": "unknown", "effective_date": null, "amends": null},
+  "eval/pellucid amendment.txt": {"role": "amendment", "signed_status": "unknown", "effective_date": "2026-06-01", "amends": "eval/pellucid contract.txt"}
+ },
+ "_obligations_about": "One line per obligation expected in the register: document, type, responsible party, a few words of its main clause (anchor), its standing after linking, and whether it is non-standard once baseline version 1 (data/standard_terms.json) is approved. 'replaced_by' names the anchor of the newer obligation that should be linked to it.",
+ "obligations": [
+  {"doc": "eval/contract_sets/sorrel security schedule.txt", "type": "breach_notification", "party": "us", "anchor": "within 72 hours", "standing": "possibly_superseded", "replaced_by": "within 48 hours", "nonstandard": "no"},
+  {"doc": "eval/contract_sets/sorrel security schedule.txt", "type": "data_location", "party": "us", "anchor": "only in data centres located in the European Union.", "standing": "possibly_superseded", "replaced_by": "European Union or the United Kingdom", "nonstandard": "yes"},
+  {"doc": "eval/contract_sets/sorrel security schedule.txt", "type": "subprocessor_notice", "party": "us", "anchor": "at least 30 days", "standing": "current", "nonstandard": "no"},
+  {"doc": "eval/contract_sets/sorrel security schedule.txt", "type": "deletion", "party": "us", "anchor": "within 30 days after termination", "standing": "current", "nonstandard": "no"},
+  {"doc": "eval/contract_sets/sorrel security schedule.txt", "type": "breach_notification", "party": "customer", "anchor": "compromise of its account credentials", "standing": "current", "nonstandard": "unresolved"},
+  {"doc": "eval/contract_sets/sorrel amendment 1.txt", "type": "breach_notification", "party": "us", "anchor": "within 48 hours", "standing": "current", "nonstandard": "yes"},
+  {"doc": "eval/contract_sets/sorrel amendment 1.txt", "type": "data_location", "party": "us", "anchor": "European Union or the United Kingdom", "standing": "current", "nonstandard": "yes"},
+  {"doc": "eval/contract_sets/sorrel amendment 2 draft.txt", "type": "deletion", "party": "us", "anchor": "within 14 days", "standing": "current", "nonstandard": "yes"},
+  {"doc": "eval/pellucid contract.txt", "type": "retention", "party": "us", "anchor": "shall not retain", "standing": "current", "nonstandard": "no"},
+  {"doc": "eval/pellucid contract.txt", "type": "training_use", "party": "us", "anchor": "shall not use Customer Content to train", "standing": "current", "nonstandard": "no"},
+  {"doc": "eval/pellucid contract.txt", "type": "breach_notification", "party": "us", "anchor": "within 72 hours", "standing": "possibly_superseded", "replaced_by": "within 24 hours", "nonstandard": "no"},
+  {"doc": "eval/pellucid contract.txt", "type": "subprocessor_notice", "party": "us", "anchor": "at least 30 days", "standing": "current", "nonstandard": "no"},
+  {"doc": "eval/pellucid contract.txt", "type": "deletion", "party": "us", "anchor": "within 30 days after termination", "standing": "current", "nonstandard": "no"},
+  {"doc": "eval/pellucid amendment.txt", "type": "breach_notification", "party": "us", "anchor": "within 24 hours", "standing": "current", "nonstandard": "yes"}
+ ]
+}

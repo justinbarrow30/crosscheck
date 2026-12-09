@@ -1,0 +1,18 @@
+VENDOR SECURITY QUESTIONNAIRE: RESPONSES
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Requested by: Saltmarsh Clinics Inc. Completed by: Larkspur Trust Team. Date: 2026-04-02
+
+Q12. Do you retain customer prompts or outputs?
+A12. Real-time inference requests are processed in memory and are not retained. Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them.
+
+Q13. Is customer data used to train models?
+A13. No. Customer data is never used to train or improve models.
+
+Q21. How quickly do you notify customers of a security incident?
+A21. We notify affected customers within 72 hours of confirming an incident.
+
+Q27. How much notice do you give before adding a subprocessor?
+A27. We provide two weeks' notice before a new subprocessor begins processing customer data.
+
+Q31. How long after contract termination is customer data deleted?
+A31. Customer data is deleted within 30 days of termination.

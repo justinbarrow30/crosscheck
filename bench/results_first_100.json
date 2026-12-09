@@ -1,0 +1,211 @@
+{
+ "label": "first_100",
+ "zip": "bench_100.zip",
+ "cache": {
+  "saved_answers_before": 0,
+  "saved_answers_after": 312
+ },
+ "received": {
+  "files_in_zip": 100,
+  "compressed_bytes": 1053492,
+  "expanded_bytes": 1162844
+ },
+ "job_state": "done",
+ "job_error": null,
+ "coverage": {
+  "received": 100,
+  "skipped": 4,
+  "compared": 65,
+  "waiting": 20,
+  "kept": 11,
+  "failed": 0,
+  "duplicates": 1,
+  "left_out": 23
+ },
+ "processed": {
+  "unique_documents": 96,
+  "text_characters": 136165,
+  "pages": 98,
+  "unreadable_pages": 0,
+  "customers": 29,
+  "obligations": {
+   "failed": 37,
+   "passed": 220
+  },
+  "open_review_items": 107,
+  "skipped": [
+   {
+    "name": "bench_100.zip > misc/empty notes 0.txt",
+    "reason": "no readable text (scanned image?)"
+   },
+   {
+    "name": "bench_100.zip > misc/office photo 0.png",
+    "reason": "file type .png is not supported"
+   },
+   {
+    "name": "bench_100.zip > misc/scanned contract 0.pdf",
+    "reason": "no readable text (scanned image?)"
+   },
+   {
+    "name": "bench_100.zip > customers/copy of bramblewick mutual agreement executed.docx",
+    "reason": "duplicate of bench_100.zip > customers/bramblewick mutual/agreement executed.docx"
+   }
+  ]
+ },
+ "times_s": {
+  "intake_upload_and_unzip": 0.03,
+  "total_import": 223.65,
+  "first_useful_result": 106.02,
+  "first_result_rows": 4,
+  "stages": [
+   {
+    "stage": "Waiting to start",
+    "at_s": 0.04
+   },
+   {
+    "stage": "Reading files",
+    "at_s": 5.84
+   },
+   {
+    "stage": "Sorting documents",
+    "at_s": 6.9
+   },
+   {
+    "stage": "Reading commitments",
+    "at_s": 29.75
+   },
+   {
+    "stage": "Reading document details",
+    "at_s": 80.63
+   },
+   {
+    "stage": "Reading obligations",
+    "at_s": 100.74
+   },
+   {
+    "stage": "Checking quotes and comparing",
+    "at_s": 221.57
+   },
+   {
+    "stage": "Finished",
+    "at_s": 223.12
+   }
+  ]
+ },
+ "model": {
+  "calls": 311,
+  "reused_from_cache": 0,
+  "tokens": 493618,
+  "by_model": {
+   "claude-haiku-5-5": {
+    "calls": 96,
+    "input_tokens": 80510,
+    "output_tokens": 3897
+   },
+   "claude-sonnet-5-5": {
+    "calls": 215,
+    "input_tokens": 283349,
+    "output_tokens": 125862
+   }
+  },
+  "cost_usd": {
+   "claude-haiku-5-5": 0.01,
+   "claude-sonnet-5-5": 1.8253
+  },
+  "cost_usd_total": 1.8353
+ },
+ "queries": {
+  "register, no filter": {
+   "median_ms": 49.2,
+   "p95_ms": 82.2,
+   "rows": 257
+  },
+  "register, type=breach_notification": {
+   "median_ms": 15.9,
+   "p95_ms": 32.0,
+   "rows": 49
+  },
+  "register, breach at most 48 hours": {
+   "median_ms": 16.5,
+   "p95_ms": 34.4,
+   "rows": 31
+  },
+  "register, regions only EU": {
+   "median_ms": 12.3,
+   "p95_ms": 20.7,
+   "rows": 19
+  },
+  "register, words 'subprocessor'": {
+   "median_ms": 17.0,
+   "p95_ms": 39.6,
+   "rows": 41
+  },
+  "coverage summary": {
+   "median_ms": 8.3,
+   "p95_ms": 8.6,
+   "rows": 0
+  }
+ },
+ "asks": [
+  {
+   "question": "Which customers did we promise breach notice within 24 hours or less?",
+   "seconds_to_filters_incl_model_call": 1.11,
+   "status": 200,
+   "filters": [
+    "Topic: Breach notification",
+    "Responsible: us",
+    "Time: at most 24 hours",
+    "Review: all except rejected"
+   ]
+  },
+  {
+   "question": "Which customers require their data to stay only in the EU?",
+   "seconds_to_filters_incl_model_call": 1.09,
+   "status": 200,
+   "filters": [
+    "Topic: Data location",
+    "Regions: only EU",
+    "Review: all except rejected"
+   ]
+  },
+  {
+   "question": "Which contracts let us keep prompts for more than 30 days?",
+   "seconds_to_filters_incl_model_call": 4.35,
+   "status": 200,
+   "filters": {
+    "refused": "the filters proposed for this question did not check out: the number 31 is not written in the question"
+   }
+  }
+ ],
+ "sorting_vs_manifest": {
+  "label_matches": 93,
+  "label_mismatches": [
+   {
+    "file": "misc/mutual nda bramblewick payroll 0.docx",
+    "is": "other",
+    "sorted_as": "contract"
+   },
+   {
+    "file": "misc/order form kestrelmoor insurance 1.txt",
+    "is": "other",
+    "sorted_as": "contract"
+   },
+   {
+    "file": "misc/statement of work kestrelmoor insurance 7.txt",
+    "is": "other",
+    "sorted_as": "contract"
+   }
+  ],
+  "customer_matches": 82,
+  "customer_checked": 82
+ },
+ "peak_process_memory_mb": 163,
+ "machine": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "logical_cpus": 20,
+  "ram_gb": 39.7,
+  "import_workers": 4
+ }
+}

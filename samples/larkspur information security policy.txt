@@ -1,0 +1,22 @@
+LARKSPUR INFERENCE: INFORMATION SECURITY POLICY
+SAMPLE DOCUMENT. Fictional company. Written for demonstration only.
+Version 3.2. Approved by the Larkspur Security Steering Group on 2026-03-14.
+Applies to all Larkspur staff and production systems.
+
+1. Encryption
+1.1 Customer data stored by Larkspur is encrypted at rest using AES-256.
+1.2 Customer data sent over public networks is encrypted in transit using TLS 1.2 or later.
+
+2. Access control
+2.1 Staff access to production systems requires multi-factor authentication.
+2.2 Each system owner reviews production access every quarter and removes access that is no longer needed.
+
+3. Backups
+3.1 Production databases are backed up daily. Backups are encrypted and kept for 35 days.
+3.2 Restoring from backup is tested at least twice a year.
+
+4. Security testing
+4.1 An independent firm carries out a penetration test of the production service every year.
+
+5. Suppliers
+5.1 Customers are given at least 30 days' notice before a new subprocessor begins processing their data.

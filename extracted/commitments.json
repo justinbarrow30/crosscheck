@@ -1,0 +1,493 @@
+[
+ {
+  "slug": "fennel",
+  "customer": "Fennel Logistics Corp.",
+  "contract": [
+   {
+    "type": "retention",
+    "ref": "4.1",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned."
+   },
+   {
+    "type": "training",
+    "ref": "4.2",
+    "allowed": false,
+    "quote": "Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "6.1",
+    "hours": 72,
+    "vague": null,
+    "quote": "Larkspur shall notify Customer of any Security Incident affecting Customer Content within 72 hours of becoming aware of it."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "7.3",
+    "days": 30,
+    "quote": "Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "9.2",
+    "days": 10,
+    "quote": "Larkspur shall delete all Customer Content within 10 days after termination of this Agreement."
+   }
+  ],
+  "questionnaire": [
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Real-time inference requests are processed in memory and are not retained."
+   },
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": true,
+    "scope": "batch",
+    "quote": "Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them."
+   },
+   {
+    "type": "training",
+    "ref": "A13",
+    "allowed": false,
+    "quote": "No. Customer data is never used to train or improve models."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "A21",
+    "hours": 72,
+    "vague": null,
+    "quote": "We notify affected customers within 72 hours of confirming an incident."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "A27",
+    "days": 30,
+    "quote": "We provide 30 days' notice before a new subprocessor begins processing customer data."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "A31",
+    "days": 30,
+    "quote": "Customer data is deleted within 30 days of termination."
+   }
+  ]
+ },
+ {
+  "slug": "harbor",
+  "customer": "Harbor Health Systems, Inc.",
+  "contract": [
+   {
+    "type": "retention",
+    "ref": "4.1",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned."
+   },
+   {
+    "type": "training",
+    "ref": "4.2",
+    "allowed": false,
+    "quote": "Larkspur shall not use Customer Content, whether or not de-identified, to train or improve any model."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "6.1",
+    "hours": 24,
+    "vague": null,
+    "quote": "Larkspur shall notify Customer of any Security Incident affecting Customer Content within 24 hours of becoming aware of it."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "7.3",
+    "days": 30,
+    "quote": "Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "9.2",
+    "days": 30,
+    "quote": "Larkspur shall delete all Customer Content within 30 days after termination of this Agreement."
+   }
+  ],
+  "questionnaire": [
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Real-time inference requests are processed in memory and are not retained."
+   },
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": true,
+    "scope": "batch",
+    "quote": "Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them."
+   },
+   {
+    "type": "training",
+    "ref": "A13",
+    "allowed": true,
+    "quote": "We may use de-identified customer data to improve our models unless the customer opts out."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "A21",
+    "hours": 72,
+    "vague": null,
+    "quote": "We notify affected customers within 72 hours of confirming an incident."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "A27",
+    "days": 30,
+    "quote": "We provide 30 days' notice before a new subprocessor begins processing customer data."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "A31",
+    "days": 30,
+    "quote": "Customer data is deleted within 30 days of termination."
+   }
+  ]
+ },
+ {
+  "slug": "meridian",
+  "customer": "Meridian Bank Europe S.A.",
+  "contract": [
+   {
+    "type": "retention",
+    "ref": "4.1",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned."
+   },
+   {
+    "type": "training",
+    "ref": "4.2",
+    "allowed": false,
+    "quote": "Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model."
+   },
+   {
+    "type": "residency",
+    "ref": "5.1",
+    "regions": [
+     "EU"
+    ],
+    "quote": "Larkspur shall process and store Customer Content only in data centres located in the European Union."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "6.1",
+    "hours": 48,
+    "vague": null,
+    "quote": "Larkspur shall notify Customer of any Security Incident affecting Customer Content within 48 hours of becoming aware of it."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "7.3",
+    "days": 30,
+    "quote": "Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "9.2",
+    "days": 30,
+    "quote": "Larkspur shall delete all Customer Content within 30 days after termination of this Agreement."
+   }
+  ],
+  "questionnaire": [
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Real-time inference requests are processed in memory and are not retained."
+   },
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": true,
+    "scope": "batch",
+    "quote": "Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them."
+   },
+   {
+    "type": "training",
+    "ref": "A13",
+    "allowed": false,
+    "quote": "No. Customer data is never used to train or improve models."
+   },
+   {
+    "type": "residency",
+    "ref": "A17",
+    "regions": [
+     "US",
+     "EU"
+    ],
+    "quote": "Customer data is processed in our United States and European Union regions, depending on available capacity."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "A21",
+    "hours": 48,
+    "vague": null,
+    "quote": "For this account we notify within 48 hours of confirming an incident."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "A27",
+    "days": 30,
+    "quote": "We provide 30 days' notice before a new subprocessor begins processing customer data."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "A31",
+    "days": 30,
+    "quote": "Customer data is deleted within 30 days of termination."
+   }
+  ]
+ },
+ {
+  "slug": "okapi",
+  "customer": "Okapi Robotics GmbH",
+  "contract": [
+   {
+    "type": "retention",
+    "ref": "4.1",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned."
+   },
+   {
+    "type": "training",
+    "ref": "4.2",
+    "allowed": false,
+    "quote": "Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "6.1",
+    "hours": 72,
+    "vague": null,
+    "quote": "Larkspur shall notify Customer of any Security Incident affecting Customer Content within 72 hours of becoming aware of it."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "7.3",
+    "days": 30,
+    "quote": "Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "9.2",
+    "days": 30,
+    "quote": "Larkspur shall delete all Customer Content within 30 days after termination of this Agreement."
+   }
+  ],
+  "questionnaire": [
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Real-time inference requests are processed in memory and are not retained."
+   },
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": true,
+    "scope": "batch",
+    "quote": "Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them."
+   },
+   {
+    "type": "training",
+    "ref": "A13",
+    "allowed": false,
+    "quote": "Customer data is never used to train or improve models."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "A21",
+    "hours": 72,
+    "vague": null,
+    "quote": "We notify affected customers within 72 hours of confirming an incident."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "A27",
+    "days": 30,
+    "quote": "We provide 30 days' notice before a new subprocessor begins processing customer data."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "A31",
+    "days": 30,
+    "quote": "Customer data is deleted within 30 days of termination."
+   }
+  ]
+ },
+ {
+  "slug": "quillpad",
+  "customer": "Quillpad Software Ltd.",
+  "contract": [
+   {
+    "type": "retention",
+    "ref": "4.1",
+    "retained": false,
+    "scope": "all",
+    "quote": "Larkspur shall not retain Customer Content, including prompts, inputs and outputs, after processing is complete."
+   },
+   {
+    "type": "training",
+    "ref": "4.2",
+    "allowed": false,
+    "quote": "Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "6.1",
+    "hours": 72,
+    "vague": null,
+    "quote": "Larkspur shall notify Customer of any Security Incident affecting Customer Content within 72 hours of becoming aware of it."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "7.3",
+    "days": 30,
+    "quote": "Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "9.2",
+    "days": 30,
+    "quote": "Larkspur shall delete all Customer Content within 30 days after termination of this Agreement."
+   }
+  ],
+  "questionnaire": [
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Real-time inference requests are processed in memory and are not retained."
+   },
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": true,
+    "scope": "batch",
+    "quote": "Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them."
+   },
+   {
+    "type": "training",
+    "ref": "A13",
+    "allowed": false,
+    "quote": "No. Customer data is never used to train or improve models."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "A21",
+    "hours": 72,
+    "vague": null,
+    "quote": "We notify affected customers within 72 hours of confirming an incident."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "A27",
+    "days": 30,
+    "quote": "We provide 30 days' notice before a new subprocessor begins processing customer data."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "A31",
+    "days": 30,
+    "quote": "Customer data is deleted within 30 days of termination."
+   }
+  ]
+ },
+ {
+  "slug": "tessellate",
+  "customer": "Tessellate Legal LLP",
+  "contract": [
+   {
+    "type": "retention",
+    "ref": "4.1",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned."
+   },
+   {
+    "type": "training",
+    "ref": "4.2",
+    "allowed": false,
+    "quote": "Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "6.1",
+    "hours": null,
+    "vague": "promptly",
+    "quote": "Larkspur shall notify Customer promptly after becoming aware of any Security Incident affecting Customer Content."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "7.3",
+    "days": 60,
+    "quote": "Larkspur shall give Customer at least 60 days' prior written notice before engaging a new Subprocessor."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "9.2",
+    "days": 30,
+    "quote": "Larkspur shall delete all Customer Content within 30 days after termination of this Agreement."
+   }
+  ],
+  "questionnaire": [
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": false,
+    "scope": "inference",
+    "quote": "Real-time inference requests are processed in memory and are not retained."
+   },
+   {
+    "type": "retention",
+    "ref": "A12",
+    "retained": true,
+    "scope": "batch",
+    "quote": "Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them."
+   },
+   {
+    "type": "training",
+    "ref": "A13",
+    "allowed": false,
+    "quote": "No. Customer data is never used to train or improve models."
+   },
+   {
+    "type": "incident_notice",
+    "ref": "A21",
+    "hours": 72,
+    "vague": null,
+    "quote": "We notify affected customers within 72 hours of confirming an incident."
+   },
+   {
+    "type": "subprocessor_notice",
+    "ref": "A27",
+    "days": 30,
+    "quote": "We provide 30 days' notice before a new subprocessor begins processing customer data."
+   },
+   {
+    "type": "termination_deletion",
+    "ref": "A31",
+    "days": 30,
+    "quote": "Customer data is deleted within 30 days of termination."
+   }
+  ]
+ }
+]

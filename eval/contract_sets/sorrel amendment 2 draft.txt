@@ -1,0 +1,11 @@
+DRAFT FOR DISCUSSION. NOT FOR SIGNATURE.
+AMENDMENT NO. 2 TO THE SECURITY SCHEDULE
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Between Larkspur Inference, Inc. ("Larkspur") and Sorrel Grocers Ltd ("Customer").
+This Amendment amends the Security Schedule dated 1 March 2025.
+
+A. Clause 4 of the Security Schedule is deleted and replaced with the following:
+"4. Deletion. Larkspur shall delete all Customer Content within 14 days after termination of the Agreement."
+
+SIGNED for and on behalf of Larkspur Inference, Inc.: ____________________
+SIGNED for and on behalf of Sorrel Grocers Ltd: ____________________

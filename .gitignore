@@ -1,0 +1,14 @@
+# Local data: the database, stored originals, and saved model answers
+workspace/
+extracted/cache/
+extracted/unreadable_replies/
+# Benchmark run folders (workspaces, caches, browser profiles); results_*.json stay
+bench/runs/
+# Recording output (video work was cancelled)
+demo/videos/
+demo/screenshots/
+# Local tool settings, Python caches
+.claude/
+__pycache__/
+*.pyc
+.env

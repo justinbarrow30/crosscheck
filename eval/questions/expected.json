@@ -1,0 +1,45 @@
+{
+ "_about": "Written by hand on 2026-12-08 from reading the source contracts (data/*/contract.txt, eval/contract_sets/*, eval/pellucid *), before the Phase 4 code was run. The data set is sample/sample_drop.zip plus the five contract-set documents. Each expected row is a customer, an obligation type, the responsible party, and a few words of its main clause. 'not_comparable' lists rows of the asked-about type that have no number the question can be compared with: they must be reported, not silently dropped.",
+ "documents": ["sample/sample_drop.zip", "eval/contract_sets/sorrel security schedule.txt", "eval/contract_sets/sorrel amendment 1.txt",
+               "eval/contract_sets/sorrel amendment 2 draft.txt", "eval/pellucid contract.txt", "eval/pellucid amendment.txt"],
+ "questions": [
+  {"question": "Which customers did we promise 24-hour breach notice?",
+   "why": "Harbor (6.1) and the Pellucid amendment say 24 hours. Trap: Sorrel's clause 5 is the CUSTOMER's 24-hour duty to us, not our promise. Tessellate says 'promptly', which has no number.",
+   "rows": [
+    {"customer": "Harbor Health Systems, Inc.", "type": "breach_notification", "party": "us", "anchor": "within 24 hours"},
+    {"customer": "Pellucid Systems GmbH", "type": "breach_notification", "party": "us", "anchor": "within 24 hours"}],
+   "not_comparable": [
+    {"customer": "Tessellate Legal LLP", "type": "breach_notification", "party": "us", "anchor": "promptly"}]},
+  {"question": "Who has EU-only data location?",
+   "why": "Meridian 5.1 and Sorrel's schedule clause 2 limit data to the EU only. Sorrel amendment 1 allows the EU or the UK, so it is not EU-only (and it may replace the schedule's clause, which the row must show).",
+   "rows": [
+    {"customer": "Meridian Bank Europe S.A.", "type": "data_location", "party": "us", "anchor": "European Union."},
+    {"customer": "Sorrel Grocers Ltd", "type": "data_location", "party": "us", "anchor": "located in the European Union.", "standing": "possibly_superseded"}],
+   "not_comparable": []},
+  {"question": "What did we promise Harbor Health?",
+   "why": "All five clauses of the Harbor addendum are our duties.",
+   "rows": [
+    {"customer": "Harbor Health Systems, Inc.", "type": "retention", "party": "us", "anchor": "shall not retain"},
+    {"customer": "Harbor Health Systems, Inc.", "type": "training_use", "party": "us", "anchor": "to train or improve"},
+    {"customer": "Harbor Health Systems, Inc.", "type": "breach_notification", "party": "us", "anchor": "within 24 hours"},
+    {"customer": "Harbor Health Systems, Inc.", "type": "subprocessor_notice", "party": "us", "anchor": "at least 30 days"},
+    {"customer": "Harbor Health Systems, Inc.", "type": "deletion", "party": "us", "anchor": "within 30 days"}],
+   "not_comparable": []},
+  {"question": "Which customers must notify us of a compromise within 24 hours?",
+   "why": "Only Sorrel's clause 5 is a customer's duty to notify us.",
+   "rows": [
+    {"customer": "Sorrel Grocers Ltd", "type": "breach_notification", "party": "customer", "anchor": "account credentials"}],
+   "not_comparable": []},
+  {"question": "Who did we promise 2-day breach notice?",
+   "why": "48 hours is 2 days: Meridian 6.1 and Sorrel amendment 1. A code conversion from hours to days, never the reverse guess for business days.",
+   "rows": [
+    {"customer": "Meridian Bank Europe S.A.", "type": "breach_notification", "party": "us", "anchor": "within 48 hours"},
+    {"customer": "Sorrel Grocers Ltd", "type": "breach_notification", "party": "us", "anchor": "within 48 hours"}],
+   "not_comparable": [
+    {"customer": "Tessellate Legal LLP", "type": "breach_notification", "party": "us", "anchor": "promptly"}]}
+ ],
+ "refused": [
+  {"question": "Which customers are unhappy with our service?", "why": "nothing in the register records satisfaction"},
+  {"question": "When does the Harbor contract expire?", "why": "contract term and expiry are not recorded"}
+ ]
+}

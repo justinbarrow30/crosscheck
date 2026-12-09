@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosscheck: your contracts and company knowledge, ready to answer</title>
+<meta name="description" content="Build a searchable contract database, draft security questionnaires, and inspect the source behind each result.">
+<meta property="og:title" content="Crosscheck: your contracts and company knowledge, ready to answer">
+<meta property="og:description" content="Build a searchable contract database, draft security questionnaires, and inspect the source behind each result.">
+<meta property="og:image" content="img/2-query.png">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><span class="spark" aria-hidden="true"></span>Crosscheck</a>
+  <nav aria-label="Page sections">
+    <a href="#tour">Tour</a><a href="#performance">Performance</a><a href="#how">How it works</a>
+    <a class="repo" href="https://github.com/justinbarrow30/crosscheck">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Your contracts and company knowledge, ready to answer.</h1>
+    <p class="lead">Build a searchable contract database, draft security questionnaires, and inspect the source behind each result.</p>
+    <p class="ctas">
+      <a class="btn primary" href="#tour">See how it works</a>
+      <a class="btn" href="https://github.com/justinbarrow30/crosscheck">View the code</a>
+    </p>
+  </section>
+
+  <section class="duo" aria-label="Two core capabilities">
+    <article>
+      <span class="eyebrow">Contract database</span>
+      <h2>Turn your contracts into a database you can ask questions.</h2>
+      <p>Upload contracts and organize their extracted obligations by customer, requirement, timing, and scope. Ask a question or use filters, then open the original clause behind a result.</p>
+      <button class="shot" type="button" data-full="img/2-query.png" aria-label="Enlarge: a question narrows the contract register">
+        <img src="img/2-query-crop.png" width="2340" height="1130" alt="The register after the question “Which customers must we notify of a breach within 24 hours?”: three editable filters and the matching commitments, each with its source.">
+      </button>
+    </article>
+    <article>
+      <span class="eyebrow">Company knowledge</span>
+      <h2>Put approved company knowledge to work.</h2>
+      <p>Bring approved policies, evidence, and reusable answers together. Upload a security questionnaire to generate sourced draft responses for review.</p>
+      <button class="shot" type="button" data-full="img/6-questionnaire-review.png" aria-label="Enlarge: drafted questionnaire with sources">
+        <img src="img/6-questionnaire-review-crop.png" width="2340" height="1000" alt="A drafted questionnaire: counts of supported, ambiguous, conflicting and not-found answers, conflicts with the customer's contract, export, and a draft citing implementation evidence, a policy and an approved answer.">
+      </button>
+    </article>
+  </section>
+
+  <section id="tour" class="tour">
+    <h2 class="label">The tour</h2>
+
+    <article class="feature">
+      <div class="copy">
+        <h3>Upload documents. Skip the sorting.</h3>
+        <p>Upload one file or a batch. Crosscheck organizes them and flags duplicates and unreadable files.</p>
+      </div>
+      <figure>
+        <button class="shot" type="button" data-full="img/1-import.png" aria-label="Enlarge: import results">
+          <img src="img/1-import-crop.png" width="2340" height="1110" loading="lazy" alt="Import summary: 100 files received, 96 unique documents, 1 exact duplicate, 3 unreadable, 30 customers, 258 obligations.">
+        </button>
+        <figcaption>100-file test set.</figcaption>
+      </figure>
+    </article>
+
+    <article class="feature flip">
+      <div class="copy">
+        <h3>Find your customer commitments.</h3>
+        <p>Search extracted obligations by customer, requirement, timing, and scope.</p>
+        <h3>Ask a question or use filters.</h3>
+        <p>Use plain English or familiar database filters.</p>
+      </div>
+      <figure>
+        <button class="shot" type="button" data-full="img/7-filter.png" aria-label="Enlarge: register filtered by customer">
+          <img src="img/7-filter-crop.png" width="2340" height="1440" loading="lazy" alt="The register filtered to one customer: nine obligations with type, timing, regions and source, one marked source text not matched.">
+        </button>
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="copy">
+        <h3>Open the source behind a result.</h3>
+        <p>See the original document, its section, and the highlighted passage.</p>
+      </div>
+      <figure>
+        <button class="shot" type="button" data-full="img/3-source.png" aria-label="Enlarge: record with highlighted source">
+          <img src="img/3-source-crop.png" width="1438" height="1110" loading="lazy" alt="A breach-notification record: the quoted clause and the original contract with section 13 highlighted.">
+        </button>
+      </figure>
+    </article>
+
+    <article class="feature flip">
+      <div class="copy">
+        <h3>Start questionnaires with answers already on hand.</h3>
+        <p>Drafts draw on approved knowledge and reusable answers, with sources attached. Weak or conflicting answers are flagged for review.</p>
+      </div>
+      <figure>
+        <button class="shot" type="button" data-full="img/5-knowledge-base.png" aria-label="Enlarge: the Knowledge Base">
+          <img src="img/5-knowledge-base-crop.png" width="2340" height="1250" loading="lazy" alt="The Knowledge Base: four approved documents with their kind, scope and approver, and reusable answers.">
+        </button>
+      </figure>
+    </article>
+  </section>
+
+  <section id="performance" class="perf">
+    <h2 class="label">Measured contract processing</h2>
+    <div class="numbers">
+      <div><b>224 s</b><span>first import of 100 files</span></div>
+      <div><b>20 s</b><span>re-import using saved results</span></div>
+      <div><b>$1.84</b><span>AI cost of the first import</span></div>
+    </div>
+    <p>One laptop, 100 fictional files (96 unique). Filters: 12–52 ms; questions: about one second. Not a capacity or accuracy claim.</p>
+  </section>
+
+  <section id="how" class="how">
+    <h2 class="label">How it works</h2>
+    <div class="mechs">
+      <div><h3>Linked records</h3>
+        <p>SQLite stores customers, contracts, obligations, evidence and reviews as related records, so every result traces back to its source passage and review history.</p></div>
+      <div><h3>Structured extraction, SQL answers</h3>
+        <p>AI proposes structured obligation records and turns questions into filters. Code validates each filter against your words; SQL retrieves the matching records and evidence.</p></div>
+      <div><h3>Knowledge Base and RAG</h3>
+        <p>RAG finds relevant passages in the company knowledge base and supplies them to the AI when drafting an answer. Source references let a reviewer inspect the supporting evidence. Retrieval today is keyword search over approved, in-scope sources.</p></div>
+      <div><h3>Efficient processing</h3>
+        <p>Content fingerprints catch duplicate files. Saved model results are reused when text and instructions match, and import progress survives a restart. A smaller model sorts; a stronger one reads and drafts.</p></div>
+      <div><h3>Checks and human decisions</h3>
+        <p>Code confirms each quote appears word for word and validates structured inputs. A match shows the words are there, not that they were read correctly, so people approve answers and corrections, which are never silently overwritten.</p></div>
+    </div>
+    <p class="tech">Python / FastAPI · SQLite relational database · Hosted Claude API</p>
+    <p class="flow">The application and database run locally. Extracted document text is sent to the hosted AI service.</p>
+  </section>
+
+  <section class="deploy">
+    <h2 class="label">Deployment path <span class="tag">Proposed</span></h2>
+    <p>A larger shared deployment could run on managed hosting, keep original documents in object storage, and move shared records to managed PostgreSQL. A durable queue would feed background workers that scale separately from interactive queries. Teams can keep searching existing results while new documents are processed in the background. Speed would depend on document complexity, available workers, and model-service throughput. Security and operations details: <a href="https://github.com/justinbarrow30/crosscheck#readme">README</a>.</p>
+  </section>
+
+  <section class="road">
+    <h2 class="label">Roadmap</h2>
+    <div class="cards">
+      <article><span class="tag">Planned</span><h3>Keep knowledge and commitments current.</h3>
+        <p>Changed policies and contracts flag the answers they affect.</p></article>
+      <article><span class="tag">Planned</span><h3>Coordinate the questionnaire workflow.</h3>
+        <p>Assignments and deadlines keep responses on time.</p></article>
+      <article><span class="tag">Planned</span><h3>Find answers despite different wording.</h3>
+        <p>Semantic search reuses approved answers despite new phrasing.</p></article>
+      <article><span class="tag">Planned</span><h3>Help customers find answers themselves.</h3>
+        <p>A trust portal handles routine requests before your team.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Independent demo, built with AI assistance (Claude). All companies and documents are fictional.</p>
+</footer>
+
+<dialog id="zoom" aria-label="Enlarged screenshot">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <img alt="">
+</dialog>
+<script>
+  // Click a screenshot to see the full capture; click anywhere or press Escape to close.
+  const zoom = document.getElementById("zoom"), big = zoom.querySelector("img");
+  document.querySelectorAll(".shot").forEach(b => b.addEventListener("click", () => {
+    big.src = b.dataset.full; big.alt = b.querySelector("img").alt; zoom.showModal();
+  }));
+  zoom.addEventListener("click", () => zoom.close());
+</script>
+</body>
+</html>

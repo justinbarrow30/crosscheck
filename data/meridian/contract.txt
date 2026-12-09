@@ -1,0 +1,15 @@
+SECURITY AND DATA PROCESSING ADDENDUM (EXCERPT)
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Between Larkspur Inference, Inc. ("Larkspur") and Meridian Bank Europe S.A. ("Customer")
+
+4.1 Retention. Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned.
+
+4.2 No Training. Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model.
+
+5.1 Data Location. Larkspur shall process and store Customer Content only in data centres located in the European Union.
+
+6.1 Security Incident Notice. Larkspur shall notify Customer of any Security Incident affecting Customer Content within 48 hours of becoming aware of it.
+
+7.3 Subprocessors. Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor.
+
+9.2 Deletion on Termination. Larkspur shall delete all Customer Content within 30 days after termination of this Agreement.

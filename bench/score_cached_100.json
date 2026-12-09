@@ -1,0 +1,16 @@
+{
+ "clauses_written": 227,
+ "found_same_type_and_value": 227,
+ "type_found_value_differs": 0,
+ "not_found": 0,
+ "customers_in_manifest": 30,
+ "customers_in_database": 30,
+ "open_review_items": {
+  "amendment_check": 11,
+  "check_failed": 38,
+  "extraction_failed": 1,
+  "possible_miss": 47,
+  "precedence": 9
+ },
+ "misses": []
+}

@@ -1,0 +1,7 @@
+AMENDMENT NO. 1 TO SECURITY AND DATA PROCESSING ADDENDUM
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Between Larkspur Inference, Inc. ("Larkspur") and Pellucid Systems GmbH ("Customer"). Effective 2026-06-01.
+
+Section 6.1 of the Addendum is deleted and replaced with the following:
+
+6.1 Security Incident Notice. Larkspur shall notify Customer of any Security Incident affecting Customer Content within 24 hours of becoming aware of it.

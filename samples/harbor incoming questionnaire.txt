@@ -1,0 +1,30 @@
+HARBOR HEALTH SYSTEMS: VENDOR SECURITY ASSESSMENT 2027
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Vendor: Larkspur Inference, Inc. Please answer every question and return by 2027-01-15.
+Answer in the space below each question. Attach evidence where you can.
+
+Section 1. Data protection
+1.1 Is customer data encrypted at rest? If so, which algorithm is used?
+1.2 Is customer data encrypted in transit?
+
+Section 2. Access and resilience
+2.1 Do you require multi-factor authentication for staff access to
+production systems?
+2.2 Describe your backup process, including how long backups are kept.
+
+Section 3. Incidents and certifications
+3.1 How quickly will you notify Harbor Health Systems of a security incident affecting our data?
+3.2 Do you hold ISO 27001 certification?
+
+Section 4. Use and location of data
+4.1 Is our data used to train or improve your models?
+4.2 In which regions can our data be hosted?
+
+Section 5. Continuity and suppliers
+5.1 What is your recovery time objective (RTO) for the production service?
+5.2 Do you give notice before adding a new subprocessor, and how much notice?
+
+Section 6. Assurance
+6.1 Will you allow Harbor Health Systems to audit your security controls?
+
+Signature of vendor representative: ______________________

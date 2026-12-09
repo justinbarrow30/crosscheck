@@ -1,0 +1,21 @@
+VENDOR SECURITY QUESTIONNAIRE: RESPONSES
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Requested by: Meridian Bank Europe S.A. Completed by: Larkspur Trust Team. Date: 2026-06-19
+
+Q12. Do you retain customer prompts or outputs?
+A12. Real-time inference requests are processed in memory and are not retained. Batch inference inputs and outputs are stored in the customer's dataset storage until the customer deletes them.
+
+Q13. Is customer data used to train models?
+A13. No. Customer data is never used to train or improve models.
+
+Q17. Where is customer data processed?
+A17. Customer data is processed in our United States and European Union regions, depending on available capacity.
+
+Q21. How quickly do you notify customers of a security incident?
+A21. For this account we notify within 48 hours of confirming an incident.
+
+Q27. How much notice do you give before adding a subprocessor?
+A27. We provide 30 days' notice before a new subprocessor begins processing customer data.
+
+Q31. How long after contract termination is customer data deleted?
+A31. Customer data is deleted within 30 days of termination.

@@ -1,0 +1,17 @@
+SECURITY SCHEDULE TO MASTER SERVICES AGREEMENT
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Between Larkspur Inference, Inc. ("Larkspur") and Sorrel Grocers Ltd ("Customer").
+This Schedule is effective as of 1 March 2025.
+
+1. Security Incidents. Larkspur shall notify Customer of any Security Incident affecting Customer Content within 72 hours of becoming aware of it.
+
+2. Data Location. Larkspur shall store and process Customer Content only in data centres located in the European Union.
+
+3. Subprocessors. Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor.
+
+4. Deletion. Larkspur shall delete all Customer Content within 30 days after termination of the Agreement.
+
+5. Customer Credentials. Customer shall notify Larkspur within 24 hours of becoming aware of any compromise of its account credentials.
+
+SIGNED for and on behalf of Larkspur Inference, Inc.: /s/ Dana Whitlow, General Counsel, 28 February 2025
+SIGNED for and on behalf of Sorrel Grocers Ltd: /s/ Priya Anand, Head of Procurement, 28 February 2025

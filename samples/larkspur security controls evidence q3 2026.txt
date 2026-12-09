@@ -1,0 +1,8 @@
+LARKSPUR INFERENCE: SECURITY CONTROLS EVIDENCE, Q3 2026 (IMPLEMENTATION EVIDENCE)
+SAMPLE DOCUMENT. Fictional company. Written for demonstration only.
+Collected by the Larkspur Security team on 2026-10-02 for the quarterly control review.
+
+E1 Encryption at rest. Automated configuration check run on 2026-09-30: all 14 production databases and all 6 object storage buckets report encryption at rest enabled (AES-256).
+E2 Multi-factor authentication. Identity provider report, 2026-09-30: multi-factor authentication is enforced for 100% of staff accounts with production access (61 of 61).
+E3 Backup restore test. A full restore of the primary production database was completed on 2026-08-19 in 3 hours 40 minutes.
+E4 Penetration test. Northgate Assurance (fictional) completed the annual penetration test on 2026-07-11; all high findings were closed by 2026-08-30.

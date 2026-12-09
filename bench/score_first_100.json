@@ -1,0 +1,79 @@
+{
+ "clauses_written": 227,
+ "found_same_type_and_value": 217,
+ "type_found_value_differs": 0,
+ "not_found": 10,
+ "customers_in_manifest": 30,
+ "customers_in_database": 29,
+ "open_review_items": {
+  "amendment_check": 11,
+  "check_failed": 37,
+  "extraction_failed": 2,
+  "possible_miss": 48,
+  "precedence": 8,
+  "uncertain_link": 1
+ },
+ "misses": [
+  {
+   "file": "customers/willowmere payroll/services agreement (2).txt",
+   "type": "data_location",
+   "regions": [
+    "UK"
+   ]
+  },
+  {
+   "file": "customers/willowmere payroll/services agreement (2).txt",
+   "type": "deletion",
+   "value": 90,
+   "unit": "days"
+  },
+  {
+   "file": "customers/willowmere payroll/services agreement (2).txt",
+   "type": "subprocessor_notice",
+   "value": 14,
+   "unit": "days"
+  },
+  {
+   "file": "customers/willowmere payroll/services agreement (2).txt",
+   "type": "training_use",
+   "allowed": false
+  },
+  {
+   "file": "customers/willowmere payroll/services agreement (2).txt",
+   "type": "retention",
+   "value": 90,
+   "unit": "days"
+  },
+  {
+   "file": "customers/willowmere payroll/data processing addendum.txt",
+   "type": "deletion",
+   "value": 90,
+   "unit": "days"
+  },
+  {
+   "file": "customers/willowmere payroll/data processing addendum.txt",
+   "type": "subprocessor_notice",
+   "value": 10,
+   "unit": "days"
+  },
+  {
+   "file": "customers/willowmere payroll/data processing addendum.txt",
+   "type": "breach_notification",
+   "value": 12,
+   "unit": "hours"
+  },
+  {
+   "file": "customers/willowmere payroll/data processing addendum.txt",
+   "type": "data_location",
+   "regions": [
+    "EU"
+   ]
+  },
+  {
+   "file": "customers/willowmere payroll/amendment DRAFT.docx",
+   "type": "breach_notification",
+   "value": 24,
+   "unit": "hours"
+  }
+ ]
+}

@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosscheck</title>
+<style>
+  :root { --bg:#0f1317; --panel:#171d23; --line:#28323c; --text:#e6ebf0; --dim:#8f9ba8;
+          --accent:#5fd4a6; --high:#ff6b6b; --medium:#f2b14a; --unclear:#8fb4ff; --info:#8f9ba8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:36px 0 10px; color:var(--dim); font-weight:600;
+       text-transform:uppercase; letter-spacing:.06em; }
+  p.lead { color:var(--dim); margin:0 0 24px; }
+  #drop { border:2px dashed var(--line); border-radius:10px; padding:44px 20px; text-align:center;
+          background:var(--panel); cursor:pointer; transition:border-color .15s; }
+  #drop.over, #drop:hover, #drop:focus-visible { border-color:var(--accent); outline:none; }
+  #drop b { color:var(--accent); }
+  #drop small { display:block; color:var(--dim); margin-top:6px; }
+  #progress { margin-top:18px; display:none; }
+  #bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  #fill { height:100%; width:0; background:var(--accent); transition:width .3s; }
+  #stage { color:var(--dim); font-size:13px; margin-top:6px; }
+  #error { color:var(--high); margin-top:14px; white-space:pre-wrap; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+          padding:10px 16px; min-width:120px; }
+  .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--dim); font-size:13px; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; background:var(--panel); font-size:14px; }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  tr:last-child td { border-bottom:0; }
+  td.name { word-break:break-all; }
+  .skip td { color:var(--dim); }
+  .pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; font-weight:600;
+          border:1px solid currentColor; white-space:nowrap; }
+  .high { color:var(--high); } .medium { color:var(--medium); }
+  .unclear { color:var(--unclear); } .info { color:var(--info); }
+  .card { background:var(--panel); border:1px solid var(--line); border-left:3px solid currentColor;
+          border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+  .card > * { color:var(--text); }
+  .card header { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; }
+  .card header .what { color:var(--dim); }
+  .card h3 { font-size:15px; margin:8px 0 12px; font-weight:600; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:700px) { .pair { grid-template-columns:1fr; } }
+  figure { margin:0; background:var(--bg); border-radius:6px; padding:10px 12px; }
+  figcaption { color:var(--dim); font-size:12px; margin-bottom:4px; word-break:break-all; }
+  blockquote { margin:0; font-size:14px; }
+  .rule { color:var(--dim); font-size:12px; margin-top:10px; }
+  .empty { color:var(--dim); }
+  .warn { border:1px solid var(--medium); border-radius:8px; padding:10px 16px; margin-top:12px;
+          color:var(--medium); font-size:14px; }
+  .review { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;
+            padding-top:10px; border-top:1px solid var(--line); font-size:13px; color:var(--dim); }
+  .review button { background:none; border:1px solid var(--line); color:var(--text); border-radius:6px;
+                   padding:3px 10px; cursor:pointer; font:inherit; }
+  .review button:hover, .review button:focus-visible { border-color:var(--accent); outline:none; }
+  .review .confirmed { color:var(--accent); } .review .wrong { color:var(--high); }
+  figure.open { cursor:pointer; border:1px solid transparent; }
+  figure.open:hover, figure.open:focus-visible { border-color:var(--accent); outline:none; }
+  .proof { color:var(--dim); font-size:12px; margin-top:6px; }
+  .proof .ok { color:var(--accent); }
+  .basis { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; font-size:12px; }
+  .basis span { border:1px solid var(--line); border-radius:99px; padding:1px 9px; color:var(--dim); }
+  .basis span.implemented { border-color:var(--accent); color:var(--accent); }
+  .basis span.promise { border-color:var(--medium); color:var(--medium); }
+  #kb a, #tab-docs td.name a { color:var(--accent); text-decoration:none; } #kb a:hover { text-decoration:underline; }
+  .kbrow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .kbrow input { width:110px; } .kbrow select { max-width:220px; }
+  .scopeform { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; font-size:13px; color:var(--dim); }
+  .scopeform input { width:120px; } .scopeform input[type=checkbox] { width:auto; margin:0 4px 0 0; }
+  a.act { color:var(--text); text-decoration:none; display:inline-block; }
+  .cover { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+           padding:12px 16px; margin-top:12px; font-size:14px; }
+  .cover p { margin:0 0 4px; } .cover p:last-child { margin:0; color:var(--dim); }
+  details { color:var(--dim); font-size:14px; margin-top:12px; }
+  details li { margin:4px 0; }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px;
+           width:min(820px, 92vw); max-height:86vh; padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog header { display:flex; justify-content:space-between; gap:12px; align-items:start;
+                  padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0;
+                  background:var(--panel); }
+  dialog header b { word-break:break-all; } dialog header small { display:block; color:var(--dim); }
+  dialog button { background:none; border:1px solid var(--line); color:var(--text); border-radius:6px;
+                  padding:4px 12px; cursor:pointer; font:inherit; }
+  dialog button:hover, dialog button:focus-visible { border-color:var(--accent); outline:none; }
+  #doctext { white-space:pre-wrap; padding:16px 18px; margin:0; font:13px/1.6 ui-monospace, Consolas, monospace; }
+  mark { background:var(--accent); color:#0b1512; border-radius:2px; padding:1px 0; }
+
+  [hidden] { display:none !important; }   /* a display rule must never un-hide something */
+  main { max-width:1240px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+  .top p { color:var(--dim); margin:0; }
+  .who { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .who label { color:var(--dim); font-size:13px; }
+  input, select, textarea { background:var(--bg); color:var(--text); border:1px solid var(--line);
+                            border-radius:6px; padding:6px 9px; font:inherit; font-size:14px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button.act, a.act { background:none; border:1px solid var(--line); color:var(--text); border-radius:6px;
+               padding:6px 12px; cursor:pointer; font:inherit; font-size:14px; }
+  button.act:hover, button.act:focus-visible, a.act:hover, a.act:focus-visible { border-color:var(--accent); outline:none; }
+  button.primary { background:var(--accent); color:#0b1512; border-color:var(--accent); font-weight:600; }
+  button.danger:hover, button.danger:focus-visible { border-color:var(--high); }
+  #addpanel { margin-top:18px; }
+  #gaps:not(:empty) { margin-top:16px; }
+  nav.tabs { display:flex; gap:4px; margin-top:22px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  nav.tabs button { background:none; border:0; border-bottom:2px solid transparent; color:var(--dim);
+                    padding:10px 14px; cursor:pointer; font:inherit; font-size:14px; }
+  nav.tabs button[aria-selected="true"] { color:var(--text); border-bottom-color:var(--accent); }
+  nav.tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  section.tab { padding-top:18px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .filters input[type=search] { flex:1 1 240px; }
+  .counts { color:var(--dim); font-size:14px; margin:14px 0 10px; }
+  .counts b { color:var(--text); font-variant-numeric:tabular-nums; }
+  table.reg tr.row { cursor:pointer; }
+  table.reg tr.row:hover td, table.reg tr.row:focus-visible td { background:#1c242c; }
+  table.reg tr.row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  table.reg td:first-child { border-left:3px solid transparent; }
+  table.reg tr.cand td:first-child { border-left:3px dashed var(--line); }
+  table.reg tr.done td:first-child { border-left-color:var(--accent); }
+  table.reg tr.rej td { color:var(--dim); text-decoration:line-through; }
+  .pill.unreviewed { color:var(--dim); border-style:dashed; }
+  .pill.confirmed, .pill.corrected, .pill.passed { color:var(--accent); }
+  .pill.rejected, .pill.failed { color:var(--high); }
+  .pill.inc { color:var(--medium); }
+  .sub { color:var(--dim); font-size:12px; display:block; }
+  dialog.drawer { margin:0 0 0 auto; height:100vh; max-height:100vh; width:min(720px, 100vw);
+                  border-radius:0; border-width:0 0 0 1px; }
+  .pbody { padding:16px 20px 40px; }
+  .pbody h3 { margin:0 0 10px; font-size:17px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  dl.fields { display:grid; grid-template-columns:150px 1fr; gap:6px 14px; margin:0; font-size:14px; }
+  dl.fields dt { color:var(--dim); } dl.fields dd { margin:0; }
+  .unknown { color:var(--dim); font-style:italic; }
+  .pbody h4 { font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; margin:22px 0 8px; }
+  .pbody figure { margin-bottom:8px; }
+  ul.plain { list-style:none; padding:0; margin:0; font-size:14px; }
+  ul.plain li { padding:6px 0; border-bottom:1px solid var(--line); }
+  ul.plain li:last-child { border-bottom:0; }
+  .bad { color:var(--high); } .good { color:var(--accent); }
+  pre.raw { white-space:pre-wrap; font:12px/1.5 ui-monospace, Consolas, monospace; color:var(--dim);
+            background:var(--bg); padding:10px; border-radius:6px; margin:8px 0 0; }
+  .decide { border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:22px; }
+  .decide .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .decide textarea { width:100%; min-height:54px; margin-top:8px; }
+  form.fix { display:grid; grid-template-columns:150px 1fr; gap:8px 12px; margin-top:12px; font-size:14px; }
+  form.fix label { color:var(--dim); padding-top:6px; }
+  #panelmsg { margin-top:8px; font-size:14px; }
+  .qform { display:flex; gap:6px; flex-wrap:wrap; }
+  .qform input { flex:1 1 160px; }
+  .pill.yes { color:var(--medium); } .pill.no { color:var(--accent); }
+  .pill.possibly_superseded, .pill.draft { color:var(--medium); }
+  .pill.superseded { color:var(--high); }
+  .linkbox { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+  .linkbox p { margin:0 0 6px; }
+  .terms td:first-child { color:var(--dim); }
+  form.ask { display:flex; gap:8px; margin-bottom:12px; }
+  form.ask input { flex:1; font-size:15px; padding:9px 12px; }
+  #askresult:not(:empty) { margin-bottom:12px; font-size:14px; }
+  .chip { display:inline-flex; gap:6px; align-items:center; border:1px solid var(--accent); color:var(--text);
+          border-radius:99px; padding:2px 4px 2px 10px; margin:4px 6px 0 0; font-size:13px; }
+  .chip button { background:none; border:0; color:var(--dim); cursor:pointer; font:inherit; padding:0 6px; }
+  .chip button:hover, .chip button:focus-visible { color:var(--high); outline:none; }
+  table.reg tr.group td { background:var(--bg); color:var(--dim); font-size:12px; text-transform:uppercase;
+                          letter-spacing:.05em; border-left:0 !important; }
+  .filters input[type=number] { width:80px; }
+  .incform { display:grid; grid-template-columns:220px 1fr; gap:8px 12px; max-width:640px; font-size:14px; }
+  .incform label { color:var(--dim); padding-top:6px; }
+  .deadline { font-weight:600; color:var(--accent); }
+  /* finishing pass */
+  .coverbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--dim); margin-top:10px; }
+  .coverbar .issues { color:var(--medium); font-weight:600; }
+  .coverbar button { background:none; border:0; color:var(--accent); cursor:pointer; font:inherit; padding:0; text-decoration:underline; }
+  form.ask.big input { font-size:17px; padding:13px 16px; }
+  form.ask.big button { font-size:16px; padding:0 22px; }
+  details.adv { margin:10px 0 0; } details.adv summary { cursor:pointer; color:var(--dim); font-size:14px; }
+  details.adv .filters { margin-top:10px; }
+  .pager { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin:10px 0; font-size:14px; color:var(--dim); }
+  table.reg td.src { font-size:13px; color:var(--dim); max-width:260px; }
+  table.reg td.src .matched { color:var(--accent); }
+  .pill.ai { color:var(--unclear); border-style:dashed; }
+  .subnav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .subnav button { background:none; border:1px solid var(--line); color:var(--dim); border-radius:99px; padding:4px 14px; cursor:pointer; font:inherit; font-size:13px; }
+  .subnav button[aria-pressed="true"] { color:var(--text); border-color:var(--accent); }
+  .namefield { display:flex; gap:6px; align-items:center; font-size:13px; color:var(--dim); margin:6px 0; }
+  .namefield input { width:180px; }
+  .docview { white-space:pre-wrap; font:12px/1.6 ui-monospace, Consolas, monospace; background:var(--bg); border:1px solid var(--line);
+             border-radius:6px; padding:10px 12px; max-height:300px; overflow:auto; margin:0; }
+  .docview mark.other { background:rgba(95,212,166,.35); }
+  .cons { border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin:8px 0; font-size:13px; }
+  .cons.conflict { border-color:var(--high); } .cons b { color:var(--text); }
+  section.tab.wide { padding-top:10px; }
+  .pill.s-human_reviewed { color:var(--accent); background:rgba(95,212,166,.12); }
+  .pill.s-supported { color:var(--unclear); }
+  .pill.s-ambiguous { color:var(--medium); }
+  .pill.s-conflicting { color:var(--high); }
+  .pill.s-not_found, .pill.s-not_drafted { color:var(--dim); border-style:dashed; }
+  .card.s-human_reviewed { color:var(--accent); } .card.s-supported { color:var(--unclear); }
+  .card.s-ambiguous { color:var(--medium); } .card.s-conflicting { color:var(--high); }
+  .card.s-not_found, .card.s-not_drafted { color:var(--line); }
+  .card textarea.answer { width:100%; min-height:70px; margin:4px 0 8px; }
+  .card ul.reasons { margin:4px 0 10px; padding-left:18px; font-size:13px; color:var(--dim); }
+  .card .sources figure { margin-bottom:6px; }
+  .card .approved { font-size:14px; margin:6px 0; }
+  .card .approved blockquote { background:var(--bg); padding:8px 12px; border-radius:6px; margin-top:4px; }
+  .qhead { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; margin:6px 0 4px; }
+  .qhead h3 { margin:0; font-size:17px; }
+  .qform.load { align-items:center; margin-bottom:10px; }
+  a.act { text-decoration:none; display:inline-block; }
+  table.reg tr.row.on td { background:#1c242c; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Crosscheck</h1><p>Security, privacy and data obligations in customer contracts, with the evidence for each one.</p></div>
+  </div>
+  <div class="coverbar" id="coverbar" role="status"></div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-register" aria-controls="tab-register" aria-selected="true">Register</button>
+    <button role="tab" id="t-quest" aria-controls="tab-quest" aria-selected="false">Questionnaires</button>
+    <button role="tab" id="t-docs" aria-controls="tab-docs" aria-selected="false">Knowledge Base</button>
+  </nav>
+
+  <section class="tab" id="tab-register" role="tabpanel" aria-labelledby="t-register">
+    <form class="ask big" id="askform">
+      <input id="ask" aria-label="Ask a question" placeholder="Ask, for example: Which customers did we promise 24-hour breach notice?">
+      <button class="act primary" type="submit">Ask</button>
+    </form>
+    <div id="askresult" role="status"></div>
+    <div class="filters">
+      <select id="f-customer" aria-label="Customer"><option value="">All customers</option></select>
+      <select id="f-type" aria-label="Obligation type"><option value="">All types</option></select>
+      <select id="f-party" aria-label="Responsible party">
+        <option value="">Any party</option><option value="us">Our obligations</option>
+        <option value="customer">Customer's obligations</option><option value="both">Both</option><option value="unknown">Party unknown</option></select>
+    </div>
+    <details class="adv" id="adv">
+      <summary>Advanced filters</summary>
+      <div class="filters">
+        <input type="search" id="f-q" placeholder="Words in the clause, scope or customer…" aria-label="Search words">
+        <select id="f-review" aria-label="Review status">
+          <option value="active">All except rejected</option><option value="unreviewed">Not yet reviewed</option>
+          <option value="confirmed">Confirmed</option><option value="corrected">Corrected</option>
+          <option value="rejected">Rejected</option><option value="all">Everything</option></select>
+        <select id="f-nonstandard" aria-label="Standard terms">
+          <option value="">Standard or not</option><option value="yes">Non-standard</option>
+          <option value="no">Standard</option><option value="unresolved">Not yet judged</option></select>
+        <select id="f-standing" aria-label="Replaced by an amendment">
+          <option value="">Any standing</option><option value="current">Current</option>
+          <option value="possibly_superseded">May be replaced by an amendment</option>
+          <option value="superseded">Replaced by an amendment</option></select>
+        <select id="f-signed" aria-label="Signed status of the document">
+          <option value="">Signed or not</option><option value="executed">From signed documents</option>
+          <option value="draft">From drafts</option><option value="unknown">Signed status unknown</option></select>
+        <select id="f-top" aria-label="Time comparison">
+          <option value="">Any time</option><option value="at_most">Time at most</option>
+          <option value="exactly">Time exactly</option><option value="at_least">Time at least</option></select>
+        <input type="number" id="f-tval" min="1" aria-label="Time value" placeholder="number">
+        <select id="f-tunit" aria-label="Time unit"><option value="">unit</option><option>hours</option><option>days</option>
+          <option>weeks</option><option>months</option><option>years</option></select>
+        <select id="f-rmatch" aria-label="Region comparison">
+          <option value="">Any regions</option><option value="only">Regions only</option><option value="includes">Regions include</option></select>
+        <input id="f-regions" aria-label="Regions" placeholder="EU, UK" size="8">
+      </div>
+    </details>
+    <div class="counts" id="counts" aria-live="polite"></div>
+    <div id="regtable"></div>
+    <details id="incidentbox">
+      <summary>Incident deadlines: who must be told, how, and by when</summary>
+      <p class="empty">A deadline is calculated only for a breach-notice obligation a person has confirmed or corrected, counted in hours or calendar days, with a known start, from a signed or unknown-status document, and not possibly replaced by an amendment. Otherwise the contract wording is shown with what is missing.</p>
+      <form class="incform" id="incform">
+        <label for="inc-customer">Customer</label><select id="inc-customer"><option value="">All customers</option></select>
+        <label for="inc-tz">Timezone of the times below</label><input id="inc-tz" placeholder="Europe/London">
+        <label for="inc-aware">We became aware at</label><input type="datetime-local" id="inc-aware">
+        <label for="inc-discovered">Discovered or detected at</label><input type="datetime-local" id="inc-discovered">
+        <label for="inc-confirmed">Confirmed at</label><input type="datetime-local" id="inc-confirmed">
+        <span></span><button class="act primary" type="submit">Show notice deadlines</button>
+      </form>
+      <div id="incmsg" role="status"></div>
+      <div id="incident"></div>
+    </details>
+    <details>
+      <summary>How to read this register</summary>
+      <ul>
+        <li><b>AI-extracted, not reviewed</b>: the model proposed this record and no person has confirmed it yet. Reviewed rows say who reviewed them.</li>
+        <li><b>Source text matched</b>: code found every quote word for word in the stored document, and the number, unit and key words are in the quote. That is a mechanical text check. It is not legal review and not a person's approval.</li>
+        <li><b>Asking</b>: the model only turns your question into filters. Code checks every filter against your own words, and the rows come from the database. Rows that cannot be compared with a time or region (business days, “promptly”) are listed below the table, not left out.</li>
+        <li><b>May be replaced</b>: an amendment for the same customer has an obligation of the same type and party. Code never decides which applies; a person does, in the record's panel.</li>
+        <li>Standard-term comparison, checks, history and amendment links are in each record's panel.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="tab" id="tab-quest" role="tabpanel" aria-labelledby="t-quest" hidden>
+    <p class="empty">Load a questionnaire a customer sent. Each question gets a drafted answer from the approved Knowledge Base
+      (company policies, procedures, product documentation, implementation evidence and approved reusable answers), with the quotes it relies on.
+      Customer contracts are not used for general answers; switch on the customer's own contracts for customer-specific commitments.
+      Answers are checked against that customer's contract. Where nothing is found the answer stays blank.
+      A person approves every answer; only approved answers go in the “Approved answer” column of the export.</p>
+    <form class="qform load" id="qload">
+      <input type="file" id="q-file" aria-label="Questionnaire file" accept=".txt,.md,.pdf,.docx">
+      <select id="q-customer" aria-label="Customer who sent it"><option value="">Customer: not chosen</option></select>
+      <input id="q-product" placeholder="Product (optional)" aria-label="Product" list="scope-products" size="14">
+      <input id="q-deployment" placeholder="Deployment (optional)" aria-label="Deployment" list="scope-deployments" size="16">
+      <input id="q-region" placeholder="Region (optional)" aria-label="Region" list="scope-regions" size="12">
+      <label class="sub"><input type="checkbox" id="q-contracts"> Also use this customer's contracts</label>
+      <span id="qname"></span>
+      <button class="act primary" type="submit">Load questionnaire</button>
+    </form>
+    <div id="qmsg" role="status"></div>
+    <div id="qlist"></div>
+    <div id="qview"></div>
+    <details>
+      <summary>How to read a drafted answer</summary>
+      <ul>
+        <li><b>Supported, not reviewed</b>: every quote was found word for word, any number in the answer is in a quoted passage, and approved Knowledge Base sources support it. An answer that says a control is in place also needs product documentation, implementation evidence, or an approved answer that had them. Still a draft until a person approves it.</li>
+        <li><b>Basis</b>: what the sources are. <i>Policy requirement</i>: what should happen. <i>Implemented capability</i>: what the product does, or evidence that a control is in place. <i>Contractual promise</i>: what this customer's contract commits us to; a contract alone cannot show a control is implemented.</li>
+        <li><b>Ambiguous</b>: the sources only partly answer; or the only support is this customer's own contract (a promise to this customer, not a company-wide statement); or the answer says a control is in place but only a policy supports it; or the answer has a number no quoted passage contains.</li>
+        <li><b>Conflicting</b>: two documents disagree, or the consistency check found that the answer (or an earlier answer to this customer) contradicts the customer's contract. Both sides are quoted.</li>
+        <li><b>Not found</b>: left blank. The card says which words were searched and which documents were and were not searched. Keyword search can miss a passage that uses other words, so “not found” is not “no”.</li>
+        <li><b>Approved</b>: a person approved it, as drafted or edited, or left it blank on purpose. Approving anything but a supported draft needs a note.</li>
+        <li><b>Consistency check</b>: fixed rules compare answers with the customer's contract for incident notice, retention, training use, data location, subprocessor notice and deletion. Anything the rules cannot settle is listed as not comparable, never as consistent.</li>
+        <li><b>Save as reusable answer</b>: a separate step after approval. Only a supported answer that relies on no contract and does not name the customer can be saved. Approving an answer never adds it to the Knowledge Base by itself.</li>
+        <li>Only this customer's contracts can ever be searched, and only when switched on. Other customers' contracts and draft contracts never are.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="tab wide" id="tab-docs" role="tabpanel" aria-labelledby="t-docs" hidden>
+    <div class="subnav" role="group" aria-label="Knowledge Base views">
+      <button type="button" data-sub="kb" aria-pressed="true">Approved knowledge</button>
+      <button type="button" data-sub="coverage" aria-pressed="false">Documents and coverage</button>
+      <button type="button" data-sub="sets" aria-pressed="false">Contract sets</button>
+      <button type="button" data-sub="queue" aria-pressed="false" id="t-queue">Review queue</button>
+      <button type="button" data-sub="terms" aria-pressed="false">Standard terms (settings)</button>
+    </div>
+    <div class="sub" id="sub-kb"><div id="kb"></div></div>
+    <div class="sub" id="sub-coverage" hidden><div id="coverage"></div></div>
+    <div class="sub" id="sub-sets" hidden>
+      <p class="empty">Each customer's contract documents in date order. Role, signed status, effective date and what an amendment amends are read by the model and checked against a quote by code; anything that did not check out shows as unknown. Click a document to see the quotes, confirm or correct.</p>
+      <div id="sets"></div>
+    </div>
+    <div class="sub" id="sub-queue" hidden>
+      <p class="empty">Things a person should look at. An empty queue means no check fired, not that there are no errors: records not yet reviewed are counted on the Register.</p>
+      <div id="queuename"></div>
+      <div id="queue"></div>
+    </div>
+    <div class="sub" id="sub-terms" hidden>
+      <p class="empty">Our standard terms. An obligation is judged standard or non-standard only against a version a person has approved; until then every record says “not yet judged”.</p>
+      <div id="terms"></div>
+    </div>
+    <h2>Add documents</h2>
+    <p class="empty">Contracts and DPAs go to the register. Company documents wait above until a person approves them into the Knowledge Base.</p>
+    <div id="addpanel">
+      <div id="drop" tabindex="0" role="button" aria-label="Choose files or drop them here">
+        <b>Drop a zip or files here</b>, or click to choose
+        <small>txt, md, pdf, docx, or a zip of them. Files stay on this computer except for the text sent to the model.</small>
+      </div>
+      <input id="pick" type="file" multiple hidden>
+    </div>
+    <div id="progress"><div id="bar"><div id="fill"></div></div><div id="stage"></div></div>
+    <div id="error" role="alert"></div>
+    <div id="results"></div>
+  </section>
+</main>
+
+<datalist id="scope-products"><option value="Inference API"><option value="Fine-tuning"></datalist>
+<datalist id="scope-deployments"><option value="Cloud (multi-tenant)"><option value="Dedicated"></datalist>
+<datalist id="scope-regions"><option value="US"><option value="EU"><option value="UK"></datalist>
+<dialog id="panel" class="drawer" aria-labelledby="ptitle">
+  <header><div><b id="ptitle"></b><small id="psub"></small></div>
+    <button type="button" onclick="this.closest('dialog').close()">Close</button></header>
+  <div class="pbody" id="pbody"></div>
+</dialog>
+<dialog id="viewer" aria-labelledby="docname">
+  <header><div><b id="docname"></b><small id="docwhere"></small></div>
+    <button type="button" onclick="this.closest('dialog').close()">Close</button></header>
+  <pre id="doctext"></pre>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+// Build an element with text set safely (document text is never treated as HTML).
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const SEV = {high: "High", medium: "Medium", unclear: "Unclear", info: "Consistent"};
+const TOPIC = {incident_notice: "Incident notice", retention: "Data retention", training: "Training use",
+               residency: "Data location", subprocessor_notice: "Subprocessor notice",
+               termination_deletion: "Deletion on termination"};
+const PARTY = {us: "Us", customer: "Customer", both: "Both", unknown: "Unknown"};
+const REVIEW = {unreviewed: "Candidate", confirmed: "Confirmed", corrected: "Corrected", rejected: "Rejected"};
+const KIND = {uncertain_customer: "Customer uncertain", check_failed: "Failed a code check", possible_miss: "Possible missed obligation (keyword hint)",
+              schema: "Model reply did not fit the schema", extraction_failed: "Section could not be read",
+              reextraction_differs: "Newer reading differs from the reviewed record",
+              precedence: "Amendment may replace an obligation", uncertain_document: "Document details did not check out",
+              uncertain_link: "Amendment not linked to a document", amendment_check: "Check what an amendment changes"};
+const STANDING = {current: "current", possibly_superseded: "may be replaced by an amendment", superseded: "replaced by an amendment"};
+const SIGNED = {executed: "signed", draft: "draft", unknown: "signed status unknown"};
+const ROLE = {agreement: "Agreement", dpa: "Data processing addendum", schedule: "Schedule", amendment: "Amendment",
+              order_form: "Order form", other: "Other", unknown: "Unknown"};
+const STD = {yes: "Non-standard", no: "Standard", unresolved: "Not yet judged"};
+const BOOL_DETAILS = ["retained", "allowed"];
+let OPTIONS = {type_info: {}, parties: [], units: [], calendars: [], operators: []};
+const typeLabel = t => (OPTIONS.type_info[t] || {}).label || t;
+
+async function getJSON(url, options) {
+  const res = await fetch(url, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || res.statusText);
+  return body;
+}
+const post = (url, body) => getJSON(url, {method: "POST", headers: {"Content-Type": "application/json"},
+                                           body: JSON.stringify(body)});
+
+// ---- reviewer name: no logins in this prototype. The name is asked for where a
+// decision is made, remembered, and recorded with every decision.
+const reviewer = () => (localStorage.getItem("reviewer") || "").trim();
+function nameField() {
+  const box = el("label", "namefield"), input = el("input");
+  input.placeholder = "Your name"; input.autocomplete = "name"; input.value = reviewer();
+  input.oninput = () => { localStorage.setItem("reviewer", input.value.trim());
+    document.querySelectorAll(".namefield input").forEach(i => { if (i !== input) i.value = input.value; }); };
+  box.append("Reviewing as", input);
+  return box;
+}
+const NAME_FIRST = "Type your name in the “Reviewing as” box first.";
+
+// ---- tabs
+const TABS = ["register", "quest", "docs"];
+function showTab(name) {
+  TABS.forEach(t => { $("t-" + t).setAttribute("aria-selected", t === name); $("tab-" + t).hidden = t !== name; });
+}
+TABS.forEach(t => $("t-" + t).onclick = () => showTab(t));
+function showSub(name) {
+  showTab("docs");
+  document.querySelectorAll(".subnav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sub === name));
+  document.querySelectorAll("#tab-docs .sub").forEach(d => { d.hidden = d.id !== "sub-" + name; });
+}
+document.querySelectorAll(".subnav button").forEach(b => b.onclick = () => showSub(b.dataset.sub));
+
+// ---- adding documents
+const drop = $("drop"), pick = $("pick");
+drop.onclick = () => pick.click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick.click(); } };
+pick.onchange = () => { if (pick.files.length) send(pick.files); pick.value = ""; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); send(e.dataTransfer.files); };
+
+async function send(files) {
+  if (!files.length) return;
+  $("error").textContent = "";
+  $("progress").style.display = "block"; show({stage: "Uploading", done: 0, total: 1});
+  $("progress").scrollIntoView({block: "center", behavior: "smooth"});
+  const form = new FormData();
+  for (const f of files) form.append("files", f);
+  const res = await fetch("/api/upload", {method: "POST", body: form});
+  if (!res.ok) return fail((await res.json()).detail || "Upload failed");
+  poll((await res.json()).job);
+}
+
+async function poll(id) {
+  const job = await (await fetch("/api/job/" + id)).json();
+  show(job);
+  if (job.state === "running") return setTimeout(() => poll(id), 400);
+  $("progress").style.display = "none";
+  if (job.state === "error") fail(job.error);
+  $("results").replaceChildren();
+  if (job.state === "done") render(job);
+  refresh();
+}
+function show(job) {
+  $("fill").style.width = Math.round(100 * job.done / job.total) + "%";
+  $("stage").textContent = job.stage + (job.total > 1 ? ` (${job.done} of ${job.total})` : "");
+}
+function fail(msg) { $("progress").style.display = "none"; $("error").textContent = msg; }
+
+// ---- the register
+function fmtTiming(t) {
+  if (!t) return "";
+  const op = {at_most: "within", at_least: "at least", exactly: "exactly"}[t.operator] || "";
+  let s = t.value != null
+    ? `${op} ${t.value} ${t.calendar === "business" ? "business " : ""}${t.unit}`.trim()
+    : (t.wording ? `“${t.wording}”` : "");
+  if (t.trigger_text) s += ` · from “${t.trigger_text}”`;
+  return s;
+}
+// a before/after value in the history, in words instead of raw data
+function fmtValue(field, v) {
+  if (v == null || v === "" || (Array.isArray(v) && !v.length)) return "not stated";
+  if (field === "timing") return fmtTiming(v) || "not stated";
+  if (field === "locations") return fmtRegions(v);
+  if (field === "responsible_party") return PARTY[v] || v;
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k.replace("_", " ")} ${x}`).join(", ");
+  return String(v);
+}
+function fmtRegions(locs) {
+  const by = r => locs.filter(l => l.rule === r).map(l => l.region).join(", ");
+  return [by("allowed") && `only ${by("allowed")}`, by("prohibited") && `not ${by("prohibited")}`].filter(Boolean).join("; ");
+}
+
+const PAGE = 25;
+let REG = {rows: [], page: 0};
+async function loadRegister() {
+  const q = new URLSearchParams({q: $("f-q").value, customer: $("f-customer").value, type: $("f-type").value,
+                                 party: $("f-party").value, review: $("f-review").value,
+                                 nonstandard: $("f-nonstandard").value, standing: $("f-standing").value,
+                                 signed: $("f-signed").value, t_op: $("f-top").value, t_value: $("f-tval").value,
+                                 t_unit: $("f-tunit").value, r_match: $("f-rmatch").value, regions: $("f-regions").value});
+  let data;
+  const t0 = performance.now();
+  try { data = await getJSON("/api/register?" + q); }
+  catch (err) { $("counts").replaceChildren(el("span", "bad", "Filters not applied: " + err.message)); $("regtable").replaceChildren(); return; }
+  const c = data.counts, counts = $("counts");
+  counts.replaceChildren();
+  const part = (n, text, cls) => counts.append(el("b", cls || "", n), " " + text);
+  part(c.shown, "obligations · "); part(c.confirmed + c.corrected, "reviewed by a person · ");
+  part(c.unreviewed, "AI-extracted, not yet reviewed");
+  if (c.check_failed) { counts.append(" · "); part(c.check_failed, "source text not matched", "bad"); }
+  if (c.incomplete) { counts.append(" · "); part(c.incomplete, "from documents not fully read", "medium"); }
+  if (c.possibly_superseded) { counts.append(" · "); part(c.possibly_superseded, "may be replaced by an amendment", "medium"); }
+  if (c.draft) { counts.append(" · "); part(c.draft, "from draft documents", "medium"); }
+  counts.append(el("span", "sub", `Answered by the database in ${Math.round(performance.now() - t0)} ms`));
+  // Reviewed rows first, then records not yet reviewed, then rejected: never mixed.
+  const GROUP = {confirmed: 0, corrected: 0, unreviewed: 1, rejected: 2};
+  REG = {rows: data.rows.slice().sort((a, b) => GROUP[a.review_status] - GROUP[b.review_status]), page: 0,
+         not_comparable: data.not_comparable};
+  drawRegister();
+}
+
+function drawRegister() {
+  const GROUP = {confirmed: 0, corrected: 0, unreviewed: 1, rejected: 2};
+  const groupTitle = ["Reviewed by a person", "AI-extracted, not yet reviewed by a person", "Rejected"];
+  const notComparable = el("div");
+  if (REG.not_comparable.length) {
+    notComparable.append(el("h2", "", `Could not be compared with the time or region filter (${REG.not_comparable.length})`),
+      el("p", "empty", "These match the other filters, but code cannot compare them, so they are listed here rather than left out."));
+    const ul = el("ul", "plain");
+    REG.not_comparable.forEach(r => { const li = el("li");
+      const b = el("button", "act", "Open"); b.type = "button"; b.onclick = () => openObligation(r.id);
+      li.append(`${r.customer}: ${typeLabel(r.type)} · ${r.action} · ${r.why} · ${REVIEW[r.review_status]} `, b); ul.append(li); });
+    notComparable.append(ul);
+  }
+  if (!REG.rows.length) return $("regtable").replaceChildren(el("p", "empty", "No obligations match these filters."), notComparable);
+  const pages = Math.ceil(REG.rows.length / PAGE), from = REG.page * PAGE, shown = REG.rows.slice(from, from + PAGE);
+  const rows = [];
+  shown.forEach((r, i) => {
+    const g = GROUP[r.review_status];
+    if (i === 0 || GROUP[shown[i - 1].review_status] !== g) {
+      const tr = el("tr", "group"), td = el("td", "", `${groupTitle[g]} (${REG.rows.filter(x => GROUP[x.review_status] === g).length} in all)`);
+      td.colSpan = 4; tr.append(td); rows.push(tr);
+    }
+    rows.push(registerRow(r));
+  });
+  const t = table(["Customer", "Obligation", "Commitment", "Source"], rows);
+  t.querySelector("table").className = "reg";
+  const pager = el("div", "pager");
+  const btn = (text, page, off) => { const b = el("button", "act", text); b.type = "button"; b.disabled = off;
+    b.onclick = () => { REG.page = page; drawRegister(); $("counts").scrollIntoView({block: "start"}); }; return b; };
+  pager.append(`Showing ${from + 1}–${from + shown.length} of ${REG.rows.length}`,
+               btn("‹ Previous", REG.page - 1, REG.page === 0), `Page ${REG.page + 1} of ${pages}`,
+               btn("Next ›", REG.page + 1, REG.page >= pages - 1));
+  $("regtable").replaceChildren(t, pager, notComparable);
+}
+
+function registerRow(r) {
+  const tr = el("tr", "row " + (r.review_status === "unreviewed" ? "cand" : r.review_status === "rejected" ? "rej" : "done"));
+  tr.tabIndex = 0;
+  tr.setAttribute("aria-label", `${r.customer}: ${typeLabel(r.type)}. Open the record and its evidence`);
+  tr.onclick = () => openObligation(r.id);
+  tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openObligation(r.id); } };
+  const kind = el("td");
+  kind.append(el("b", "", typeLabel(r.type)), el("br"),
+              r.review_status === "unreviewed" ? el("span", "pill ai", "AI-extracted, not reviewed")
+                                               : el("span", "pill " + r.review_status, REVIEW[r.review_status]));
+  if (r.standing !== "current") kind.append(" ", el("span", "pill " + r.standing, STANDING[r.standing]));
+  if (r.signed_status === "draft") kind.append(" ", el("span", "pill draft", "draft document"));
+  const what = el("td");
+  what.append(r.action);
+  const terms = [fmtTiming(r.timing), fmtRegions(r.locations)].filter(Boolean).join("; ");
+  if (terms) what.append(el("span", "sub", terms));
+  if (r.responsible_party !== "us") what.append(el("span", "sub medium", `Duty of: ${PARTY[r.responsible_party].toLowerCase()}`));
+  if (r.exceptions || r.conditions)
+    what.append(el("span", "sub", "Has " + [r.conditions && "conditions", r.exceptions && "exceptions"].filter(Boolean).join(" and ")));
+  const src = el("td", "src"), main = r.evidence.find(e => e.role === "main") || r.evidence[0];
+  src.append(el("span", "", (r.document_name || "").split(" > ").pop()),
+             el("span", "sub", main && main.ref ? `§ ${main.ref}` : "no section number"),
+             r.check_status === "passed" ? el("span", "sub matched", "Source text matched")
+                                         : el("span", "sub bad", `Source text not matched (${r.check_reasons.length})`));
+  if (r.incomplete) src.append(el("span", "sub medium", "document not fully read"));
+  tr.append(el("td", "", r.customer || "—"), kind, what, src);
+  return tr;
+}
+
+// ---- ask a question: the model proposes filters, code checks them, the database answers
+const FILTER_CONTROLS = {customer_id: ["f-customer"], type: ["f-type"], party: ["f-party"], review: ["f-review"],
+  nonstandard: ["f-nonstandard"], standing: ["f-standing"], signed: ["f-signed"], text: ["f-q"],
+  timing: ["f-top", "f-tval", "f-tunit"], regions: ["f-rmatch", "f-regions"]};
+function clearFilters() {
+  Object.values(FILTER_CONTROLS).flat().forEach(id => { $(id).value = id === "f-review" ? "active" : ""; });
+}
+$("askform").onsubmit = async e => {
+  e.preventDefault();
+  const out = $("askresult");
+  out.replaceChildren(el("span", "empty", "Turning the question into filters…"));
+  let res;
+  try { res = await post("/api/ask", {question: $("ask").value}); }
+  catch (err) { return out.replaceChildren(el("span", "bad", err.message)); }
+  if (res.refused) return out.replaceChildren(el("span", "bad", "Not searched. " + res.refused.replace(/^./, c => c.toUpperCase()).replace(/\.?$/, ". ")),
+    el("span", "empty", "The table below still shows the filters set before this question."));
+  const f = res.filters;
+  clearFilters();
+  if (f.customer_id) {                      // the customer menu lists customers with obligations
+    if (![...$("f-customer").options].some(o => o.value === String(f.customer_id))) {
+      const o = el("option", "", f.customer); o.value = f.customer_id; $("f-customer").append(o); }
+    $("f-customer").value = f.customer_id;
+  }
+  ["type", "party", "nonstandard", "standing", "signed"].forEach(k => { if (f[k]) $(FILTER_CONTROLS[k][0]).value = f[k]; });
+  $("f-review").value = f.review || "active";
+  if (f.text) $("f-q").value = f.text;
+  if (f.timing) { $("f-top").value = f.timing.operator; $("f-tval").value = f.timing.value; $("f-tunit").value = f.timing.unit; }
+  if (f.regions) { $("f-rmatch").value = f.regions.match; $("f-regions").value = f.regions.regions.join(", "); }
+  if (["nonstandard", "standing", "signed", "text", "timing", "regions"].some(k => f[k]) || (f.review && f.review !== "active"))
+    $("adv").open = true;          // the filters the question set are visible and editable
+  out.replaceChildren(el("b", "", "Your question became these filters. "),
+    el("span", "empty", "The model proposed them; code checked each one against your words. The rows below come from the database. Remove a filter here or change it in the filter menus."),
+    el("br"));
+  res.described.forEach(text => {
+    const key = {Customer: "customer_id", Topic: "type", Responsible: "party", Time: "timing", Regions: "regions",
+                 "Non-standard": "nonstandard", Standing: "standing", Signed: "signed", Words: "text", Review: "review"}[text.split(":")[0]];
+    if (key === "review" && f.review === "active") return;
+    const chip = el("span", "chip", text), x = el("button", "", "×"); x.type = "button";
+    x.setAttribute("aria-label", "Remove filter " + text);
+    x.onclick = () => { FILTER_CONTROLS[key].forEach(id => { $(id).value = id === "f-review" ? "active" : ""; }); chip.remove(); loadRegister(); };
+    chip.append(x); out.append(chip);
+  });
+  loadRegister();
+};
+let searchTimer;
+$("f-q").oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadRegister, 250); };
+["f-customer", "f-type", "f-party", "f-review", "f-nonstandard", "f-standing", "f-signed", "f-top", "f-tunit",
+ "f-rmatch"].forEach(id => $(id).onchange = loadRegister);
+["f-tval", "f-regions"].forEach(id => $(id).oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadRegister, 400); });
+
+// ---- incident view
+$("inc-tz").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+$("incform").onsubmit = async e => {
+  e.preventDefault();
+  const msg = $("incmsg"), out = $("incident");
+  msg.replaceChildren(); out.replaceChildren();
+  let res;
+  try {
+    res = await post("/api/incident", {customer_id: $("inc-customer").value || null, timezone: $("inc-tz").value.trim(),
+      times: {aware: $("inc-aware").value, discovered: $("inc-discovered").value, confirmed: $("inc-confirmed").value}});
+  } catch (err) { msg.className = "bad"; return msg.textContent = err.message; }
+  if (!res.entries.length) out.append(el("p", "empty", "No breach-notice obligations of ours for this choice."));
+  const done = res.entries.filter(x => x.deadline).length;
+  out.append(el("p", "", `${done} of ${res.entries.length} notice obligation(s) have a calculated deadline. Times in ${res.timezone}.`));
+  if (res.entries.length) out.append(table(["Customer", "Clause", "Tell whom, how", "Clock starts at", "Time allowed", "Deadline, or what is missing"],
+    res.entries.map(x => {
+      const tr = el("tr"), last = el("td");
+      if (x.deadline) {
+        last.append(el("span", "deadline", x.deadline.replace("T", " ")), el("span", "sub", `UTC ${x.deadline_utc.replace("T", " ")}; clock started ${x.clock_started.replace("T", " ")}`));
+      } else {
+        const ul = el("ul", "plain"); x.missing.forEach(m => ul.append(el("li", "medium", m))); last.append(el("b", "", "No deadline calculated"), ul);
+      }
+      if (x.exceptions || x.conditions) last.append(el("span", "sub", "Check: " + [x.conditions, x.exceptions].filter(Boolean).join("; ")));
+      const clause = el("td"); clause.append(el("span", "", x.quote), el("span", "sub", x.document_name));
+      const open = el("button", "act", "Open"); open.type = "button"; open.onclick = () => openObligation(x.id); clause.append(open);
+      const t = x.timing || {};
+      tr.append(el("td", "", x.customer), clause,
+                el("td", "", [x.recipient || "recipient not stated", x.method || "method not stated"].join(" · ")),
+                el("td", "", t.trigger_text ? `“${t.trigger_text}”` : "not stated"),
+                el("td", "", t.value != null ? fmtTiming({...t, trigger_text: null}) : (t.wording ? `“${t.wording}”` : "not stated")), last);
+      return tr;
+    })));
+  if (res.replaced.length) {
+    out.append(el("h2", "", "Replaced by an amendment (not counted)"));
+    const ul = el("ul", "plain"); res.replaced.forEach(x => ul.append(el("li", "", `${x.customer}: ${x.quote}`))); out.append(ul);
+  }
+};
+
+async function loadOptions() {
+  OPTIONS = await getJSON("/api/register/options");
+  const fill = (id, items, firstLabel) => {
+    const keep = $(id).value, first = el("option", "", firstLabel); first.value = "";
+    $(id).replaceChildren(first);
+    items.forEach(([v, label]) => { const o = el("option", "", label); o.value = v; $(id).append(o); });
+    $(id).value = keep;
+  };
+  fill("f-customer", OPTIONS.customers.map(c => [c.id, c.name]), "All customers");
+  fill("f-type", OPTIONS.types.map(t => [t, typeLabel(t)]), "All types");
+  fill("inc-customer", OPTIONS.customers.map(c => [c.id, c.name]), "All customers");
+}
+
+// ---- one obligation in the side panel: the record, its quotes, the document, its version, its status
+function docView(text, marks, focus) {
+  // The stored document text with every evidence passage highlighted (focus = the main one).
+  const pre = el("pre", "docview"); let pos = 0, target = null;
+  marks.slice().sort((a, b) => a.start - b.start).forEach(m => {
+    if (m.start < pos) return;
+    pre.append(text.slice(pos, m.start));
+    const mk = el("mark", m === focus ? "" : "other", text.slice(m.start, m.end)); pre.append(mk);
+    if (m === focus) target = mk;
+    pos = m.end;
+  });
+  pre.append(text.slice(pos));
+  setTimeout(() => target && pre.scrollTo({top: target.offsetTop - pre.offsetTop - 60}), 50);
+  return pre;
+}
+
+async function openObligation(id, message) {
+  const item = await getJSON("/api/obligations/" + id);
+  $("ptitle").textContent = `${item.customer || "No customer"} · ${typeLabel(item.type)}`;
+  $("psub").textContent = item.document_name || "";
+  const body = $("pbody"); body.replaceChildren();
+  body.append(el("h3", "", item.action));
+
+  const badges = el("div", "badges");
+  badges.append(item.review_status === "unreviewed" ? el("span", "pill ai", "AI-extracted, not reviewed by a person")
+                                                   : el("span", "pill " + item.review_status, REVIEW[item.review_status]),
+                el("span", "pill " + item.check_status, item.check_status === "passed" ? "Source text matched" : "Source text not matched"));
+  if (item.standing !== "current") badges.append(el("span", "pill " + item.standing, STANDING[item.standing]));
+  if (item.signed_status !== "executed") badges.append(el("span", "pill " + (item.signed_status === "draft" ? "draft" : "unreviewed"),
+                                                          "document: " + SIGNED[item.signed_status || "unknown"]));
+  if (item.incomplete) badges.append(el("span", "pill inc", "source not fully read"));
+  body.append(badges);
+
+  // 1. The complete obligation, with its conditions and exceptions
+  body.append(el("h4", "", "The obligation"));
+  const dl = el("dl", "fields");
+  const field = (name, value) => { dl.append(el("dt", "", name));
+    dl.append(value == null || value === "" ? el("dd", "unknown", "not stated") : el("dd", "", value)); };
+  field("Responsible party", PARTY[item.responsible_party] + (item.party_wording ? ` (“${item.party_wording}”)` : ""));
+  const t = item.timing;
+  if (t || (OPTIONS.type_info[item.type] || {}).timing === "required") {
+    field("Time", t && (t.value != null ? `${t.value} ${t.calendar === "business" ? "business " : ""}${t.unit}` : t.wording && `“${t.wording}”`));
+    field("Counted as", t && t.value != null ? {at_most: "at most", at_least: "at least", exactly: "exactly"}[t.operator] : null);
+    field("Calendar", t && t.calendar !== "unknown" ? `${t.calendar} days` : null);
+    field("Clock starts at", t && t.trigger_text && `“${t.trigger_text}”`);
+  }
+  if (item.locations.length) field("Regions", fmtRegions(item.locations));
+  for (const [k, v] of Object.entries(item.details))
+    field(k.replace("_", " ").replace(/^./, s => s.toUpperCase()), typeof v === "boolean" ? (v ? "yes" : "no") : v);
+  field("Scope", item.scope); field("Conditions", item.conditions); field("Exceptions", item.exceptions);
+  body.append(dl);
+  if (item.review_status === "unreviewed")
+    body.append(el("p", "sub", "Every field above is the model's reading. No person has confirmed it yet."));
+
+  // 2. Exact supporting quotations, and 3. the original document with the passages highlighted
+  body.append(el("h4", "", "Supporting quotations"));
+  const v = item.document_version, short = v.sha256.slice(0, 16);
+  const main = item.evidence.find(e => e.role === "main") || item.evidence[0];
+  const marks = item.evidence.map(e => ({start: e.start_pos, end: e.end_pos, e}));
+  const focus = marks.find(m => m.e === main);
+  item.evidence.forEach(e => {
+    const f = el("figure", "open");
+    f.append(el("figcaption", "", `${e.role.replace("_", " ")} · ${e.ref ? "§ " + e.ref : "no section number"}${e.page ? " · page " + e.page : ""}`),
+             el("blockquote", "", e.quote),
+             el("div", "proof", "Source text matched: copied from the stored document at characters " + e.start_pos + "–" + e.end_pos));
+    f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", "Show this passage in the full document");
+    const part = {hash: short, start: e.start_pos, end: e.end_pos, doc: item.document_name, ref: e.ref, page: e.page};
+    f.onclick = () => openDoc(part);
+    f.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDoc(part); } };
+    body.append(f);
+  });
+  body.append(el("h4", "", "Original document, passage highlighted"));
+  const docBox = el("div"); body.append(docBox);
+  fetch("/api/doc/" + short).then(r => r.json()).then(d => docBox.replaceChildren(docView(d.text, marks, focus)));
+
+  // 4. Source location and document version
+  body.append(el("h4", "", "Source location and version"));
+  const loc = el("dl", "fields");
+  const put = (k, val) => { loc.append(el("dt", "", k), el("dd", "", val)); };
+  put("Document", item.document_name);
+  put("Location", `${main && main.ref ? "§ " + main.ref : "no section number"}${main && main.page ? ", page " + main.page : ""}, characters ${main.start_pos}–${main.end_pos}`);
+  put("Version", `fingerprint ${v.sha256.slice(0, 12)}…, ${v.size.toLocaleString()} bytes, first received ${v.first_seen_at.replace("T", " ")}, text reader v${v.parser_version}`);
+  put("Received as", v.received_as.map(f => `${f.name} (import #${f.import_id}${f.outcome === "duplicate" ? ", duplicate copy" : ""})`).join("; "));
+  const d = item.document;
+  put("Role and status", `${ROLE[d.doc_role || "unknown"]} · ${SIGNED[d.signed_status || "unknown"]} · ` +
+                         (d.effective_date ? `effective ${d.effective_date}` : "effective date not stated"));
+  body.append(loc);
+  const od = el("button", "act", "Document details and relationships"); od.type = "button"; od.onclick = () => openDocument(d.id);
+  body.append(od);
+
+  // 5. Validation and review status
+  body.append(el("h4", "", "Validation (mechanical text checks)"));
+  const checks = el("ul", "plain");
+  if (item.check_reasons.length) item.check_reasons.forEach(r => checks.append(el("li", "bad", "Not matched: " + r)));
+  else checks.append(el("li", "good", "Source text matched: every quote, number, unit, trigger, party and region word was found in the quoted text."));
+  checks.append(el("li", "unknown", "These checks compare words. They do not establish that the clause was understood or that the reading is legally correct, and they ran on the model's proposal" +
+                 (item.review_status === "corrected" ? ", before the person's correction." : ".")));
+  body.append(checks);
+  body.append(el("h4", "", "Standard terms"));
+  body.append(el("p", "", STD[item.nonstandard] + (item.baseline_version ? ` (standard terms v${item.baseline_version})` : "") +
+                          (item.nonstandard_reason ? `: ${item.nonstandard_reason}` : "")));
+
+  if (item.supersessions.length) {
+    body.append(el("h4", "", "Amendment links"));
+    item.supersessions.forEach(pair => body.append(pairBox(pair, item.id)));
+  }
+  const open = item.review_items.filter(r => r.status === "open");
+  if (open.length) {
+    body.append(el("h4", "", "Open review items"));
+    const ul = el("ul", "plain");
+    open.forEach(r => { const li = el("li", "bad", `${KIND[r.kind] || r.kind}: ${r.problem}`);
+      if (r.detail) li.append(el("pre", "raw", r.detail)); ul.append(li); });
+    body.append(ul);
+  }
+  body.append(decideBox(item));
+
+  const histBox = el("details"); histBox.append(el("summary", "", `History (${item.history.length})`));
+  const hist = el("ul", "plain");
+  item.history.forEach(h => {
+    const li = el("li"); li.append(el("b", "", h.action), ` by ${h.actor} · ${h.at.replace("T", " ")}`);
+    const x = h.detail || {};
+    if (x.from || x.to) li.append(el("span", "sub", `${STANDING[x.from] || x.from} → ${STANDING[x.to] || x.to}`));
+    if (x.decision) li.append(el("span", "sub", "Decision: " + x.decision));
+    if (x.result) li.append(el("span", "sub", `${STD[x.result]}${x.baseline_version ? " (standard terms v" + x.baseline_version + ")" : ""}: ${x.reason}`));
+    if (x.note) li.append(el("span", "sub", "Note: " + x.note));
+    if (x.reasons && x.reasons.length) li.append(el("span", "sub", "Not matched: " + x.reasons.join("; ")));
+    if (x.changes) Object.entries(x.changes).forEach(([k, [a, b]]) =>
+      li.append(el("span", "sub", `${k.replace("_", " ")}: ${fmtValue(k, a)} → ${fmtValue(k, b)}`)));
+    hist.append(li);
+  });
+  histBox.append(hist);
+  const raw = el("details");
+  raw.append(el("summary", "", "What the model proposed (unchanged)"), el("pre", "raw", JSON.stringify(item.proposal, null, 1)));
+  body.append(histBox, raw);
+  if (message) { $("panelmsg").className = "good"; $("panelmsg").textContent = message; }
+  if (!$("panel").open) $("panel").showModal();
+}
+
+function decideBox(item) {
+  const box = el("div", "decide");
+  box.append(el("b", "", "Review this record"),
+             el("span", "sub", "Read the highlighted passage first. Confirm only what the quotes support."), nameField());
+  const note = el("textarea"); note.placeholder = "Note (needed to reject)"; note.setAttribute("aria-label", "Note");
+  const msg = el("div"); msg.id = "panelmsg"; msg.setAttribute("role", "status");
+  const button = (text, cls, fn) => { const b = el("button", "act " + cls, text); b.type = "button"; b.onclick = fn; return b; };
+  const decide = async (action, changes) => {
+    if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+    try {
+      await post(`/api/obligations/${item.id}/review`, {action, reviewer: reviewer(), note: note.value, changes});
+      await openObligation(item.id, `Saved: ${{confirm: "confirmed", reject: "rejected", correct: "corrected"}[action]}.`);
+      refresh();
+    } catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+  };
+  const form = correctionForm(item, changes => decide("correct", changes));
+  form.hidden = true;
+  const row = el("div", "row");
+  row.append(button("Confirm", "primary", () => decide("confirm")),
+             button("Correct…", "", () => { form.hidden = !form.hidden; }),
+             button("Reject", "danger", () => decide("reject")));
+  box.append(note, row, form, msg);
+  return box;
+}
+
+function correctionForm(item, onSave) {
+  const info = OPTIONS.type_info[item.type] || {timing: "none", details: []};
+  const form = el("form", "fix");
+  const inputs = {};
+  let n = 0;
+  const add = (label, control) => { const l = el("label", "", label); control.id = "fix-" + (n++);
+    l.htmlFor = control.id; form.append(l, control); return control; };
+  const select = (values, current, blank) => { const s = el("select");
+    if (blank) { const o = el("option", "", "—"); o.value = ""; s.append(o); }
+    values.forEach(v => { const o = el("option", "", v); o.value = v; s.append(o); }); s.value = current ?? ""; return s; };
+  const text = current => { const i = el("input"); i.value = current ?? ""; return i; };
+
+  inputs.responsible_party = add("Responsible party", select(OPTIONS.parties, item.responsible_party));
+  inputs.action = add("What is required", text(item.action));
+  inputs.scope = add("Scope", text(item.scope));
+  inputs.conditions = add("Conditions", text(item.conditions));
+  inputs.exceptions = add("Exceptions", text(item.exceptions));
+  if (info.timing !== "none") {
+    const t = item.timing || {};
+    inputs.value = add("Number", text(t.value)); inputs.value.inputMode = "numeric";
+    inputs.unit = add("Unit", select(OPTIONS.units, t.unit, true));
+    inputs.calendar = add("Calendar", select(OPTIONS.calendars, t.calendar || "unknown"));
+    inputs.operator = add("Counted as", select(OPTIONS.operators, t.operator, true));
+    inputs.trigger_text = add("Clock starts at", text(t.trigger_text));
+    inputs.wording = add("Wording if no number", text(t.wording));
+  }
+  const regions = rule => item.locations.filter(l => l.rule === rule).map(l => l.region).join(", ");
+  if (item.type === "data_location" || item.locations.length) {
+    inputs.allowed = add("Regions allowed", text(regions("allowed")));
+    inputs.prohibited = add("Regions not allowed", text(regions("prohibited")));
+  }
+  info.details.forEach(name => {
+    const current = item.details[name];
+    inputs["d_" + name] = add(name.replace("_", " "), BOOL_DETAILS.includes(name)
+      ? select(["yes", "no"], current === true ? "yes" : current === false ? "no" : "") : text(current));
+  });
+  const save = el("button", "act primary", "Save correction"); save.type = "submit";
+  form.append(el("span"), save);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const changes = {responsible_party: inputs.responsible_party.value, action: inputs.action.value,
+                     scope: inputs.scope.value, conditions: inputs.conditions.value, exceptions: inputs.exceptions.value};
+    if (inputs.value && (item.timing || inputs.value.value || inputs.wording.value))
+      changes.timing = {value: inputs.value.value, unit: inputs.unit.value, calendar: inputs.calendar.value,
+                        operator: inputs.operator.value, trigger_text: inputs.trigger_text.value, wording: inputs.wording.value};
+    const list = v => v.split(",").map(s => s.trim()).filter(Boolean);
+    if (inputs.allowed) changes.locations = {allowed: list(inputs.allowed.value), prohibited: list(inputs.prohibited.value)};
+    if (info.details.length) changes.details = Object.fromEntries(info.details.map(name => {
+      const v = inputs["d_" + name].value;
+      return [name, BOOL_DETAILS.includes(name) ? (v === "yes" ? true : v === "no" ? false : null) : v];
+    }));
+    onSave(changes);
+  };
+  return form;
+}
+
+async function openDoc(part) {
+  const res = await fetch("/api/doc/" + part.hash);
+  if (!res.ok) return;
+  const text = (await res.json()).text, box = $("doctext"), mark = el("mark", "", text.slice(part.start, part.end));
+  box.replaceChildren(text.slice(0, part.start), mark, text.slice(part.end));
+  $("docname").textContent = part.doc;
+  $("docwhere").textContent = `Highlighted: ${part.ref}` + (part.page ? `, page ${part.page}` : "") +
+    `, characters ${part.start} to ${part.end} of the text read from this file`;
+  $("viewer").showModal();
+  mark.scrollIntoView({block: "center"});
+}
+
+// ---- amendment links: newer obligation (in an amendment) and the older one it may replace
+function lineText(o) {
+  const t = o.value != null ? ` (${o.value} ${o.calendar === "business" ? "business " : ""}${o.unit})` : o.wording ? ` (“${o.wording}”)` : "";
+  return `${o.document_name}${o.effective_date ? ", effective " + o.effective_date : ""}: ${o.action}${t}`;
+}
+function pairBox(pair, currentId) {
+  const box = el("div", "linkbox");
+  const line = (label, o) => { const p = el("p"); p.append(el("b", "", label + " "), lineText(o) + " ");
+    if (o.id !== currentId) { const b = el("button", "act", "Open"); b.type = "button"; b.onclick = () => openObligation(o.id); p.append(b); }
+    return p; };
+  box.append(line("Amendment:", pair.newer), line("May replace:", pair.older));
+  if (pair.status !== "open") {
+    box.append(el("p", "good", `Decided by ${pair.decided_by}: ${pair.status === "replaces" ? "the amendment replaces it" : "both apply"}. ` +
+                               `Note: ${pair.note}`));
+    return box;
+  }
+  const note = el("input"); note.placeholder = "Why (for example the amendment clause)"; note.setAttribute("aria-label", "Reason");
+  note.style.width = "100%";
+  const msg = el("div"); msg.setAttribute("role", "status");
+  const go = decision => async () => {
+    if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+    try { await post(`/api/supersessions/${pair.id}`, {decision, reviewer: reviewer(), note: note.value});
+          refresh(); if ($("panel").open) openObligation(currentId || pair.older.id, "Saved: amendment link decided."); }
+    catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+  };
+  const row = el("div", "row qform");
+  const b1 = el("button", "act", "The amendment replaces it"); b1.type = "button"; b1.onclick = go("replaces");
+  const b2 = el("button", "act", "Both apply"); b2.type = "button"; b2.onclick = go("both_apply");
+  row.append(b1, b2);
+  box.append(el("p", "sub", "Code found the same type and party. Which one applies is a reading of the contract, so a person decides."),
+             nameField(), note, row, msg);
+  return box;
+}
+
+// ---- one contract document in the side panel
+async function openDocument(id, message) {
+  const d = await getJSON("/api/documents/" + id);
+  $("ptitle").textContent = d.name || "Document";
+  $("psub").textContent = d.customer || "";
+  const body = $("pbody"); body.replaceChildren();
+  body.append(el("h3", "", ROLE[d.doc_role || "unknown"]));
+  const badges = el("div", "badges");
+  badges.append(el("span", "pill " + ({model: "unreviewed", confirmed: "confirmed", corrected: "corrected"}[d.details_status] || "unreviewed"),
+                   {model: "Read by the model, not reviewed", confirmed: "Confirmed", corrected: "Corrected"}[d.details_status] || "Not read yet"),
+                el("span", "pill " + (d.signed_status === "draft" ? "draft" : d.signed_status === "executed" ? "confirmed" : "unreviewed"),
+                   SIGNED[d.signed_status || "unknown"]));
+  body.append(badges);
+  const dl = el("dl", "fields");
+  const field = (name, value) => { dl.append(el("dt", "", name));
+    dl.append(value == null || value === "" ? el("dd", "unknown", "not stated") : el("dd", "", value)); };
+  field("Role", ROLE[d.doc_role || "unknown"]);
+  field("Signed", SIGNED[d.signed_status || "unknown"]);
+  field("Effective date", d.effective_date);
+  if (d.doc_role === "amendment") {
+    field("Amends", d.amends_name ? d.amends_name : "not linked to a document");
+    field("Amends, in its words", d.amends_wording && `“${d.amends_wording}”`);
+    field("Why linked", d.link_reason);
+  }
+  body.append(dl);
+
+  body.append(el("h4", "", "Evidence (click to see it in the document)"));
+  if (!(d.details_evidence || []).length) body.append(el("p", "empty", "No quote supports any of these details."));
+  (d.details_evidence || []).forEach(e => {
+    const f = el("figure", "open");
+    f.append(el("figcaption", "", {role: "role", signed_status: "signed status", effective_date: "effective date", amends: "amends"}[e.field]),
+             el("blockquote", "", e.quote), el("div", "proof", "Source text matched; shown from the document's own text"));
+    f.tabIndex = 0; f.setAttribute("role", "button");
+    const part = {hash: d.sha256.slice(0, 16), start: e.start, end: e.end, doc: d.name, ref: e.field.replace("_", " ")};
+    f.onclick = () => openDoc(part);
+    f.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDoc(part); } };
+    body.append(f);
+  });
+  body.append(el("h4", "", "Code checks"));
+  const checks = el("ul", "plain");
+  (d.details_reasons || []).forEach(r => checks.append(el("li", "bad", "✗ " + r + " (so it is shown as unknown)")));
+  if (!(d.details_reasons || []).length) checks.append(el("li", "good", "✓ every answer given was backed by its quote."));
+  checks.append(el("li", "unknown", "These checks look for words in the quote (a date, “signed”, “draft”, “amend”). They do not show the document was understood."));
+  body.append(checks);
+  if (d.review_items.length) {
+    body.append(el("h4", "", "Open review items"));
+    const ul = el("ul", "plain");
+    d.review_items.forEach(r => ul.append(el("li", "bad", `${KIND[r.kind] || r.kind}: ${r.problem}`)));
+    body.append(ul);
+  }
+  body.append(el("h4", "", "History"));
+  const hist = el("ul", "plain");
+  d.history.forEach(h => {
+    const li = el("li"); li.append(el("b", "", h.action), ` by ${h.actor} · ${h.at.replace("T", " ")}`);
+    const x = h.detail || {};
+    if (x.note) li.append(el("span", "sub", "Note: " + x.note));
+    if (x.reasons && x.reasons.length) li.append(el("span", "sub", "Did not check out: " + x.reasons.join("; ")));
+    if (x.reason) li.append(el("span", "sub", x.reason));
+    if (x.changes) Object.entries(x.changes).forEach(([k, [a, b]]) =>
+      li.append(el("span", "sub", `${k.replace(/_/g, " ")}: ${a ?? "not stated"} → ${b ?? "not stated"}`)));
+    hist.append(li);
+  });
+  body.append(hist);
+  const raw = el("details");
+  raw.append(el("summary", "", "What the model said (unchanged)"), el("pre", "raw", JSON.stringify(d.details_proposal, null, 1)));
+  body.append(raw);
+
+  const box = el("div", "decide");
+  box.append(el("b", "", "Your decision"), el("span", "sub", "Check the quotes in the document first."), nameField());
+  const note = el("textarea"); note.placeholder = "Note"; note.setAttribute("aria-label", "Note");
+  const msg = el("div"); msg.id = "panelmsg"; msg.setAttribute("role", "status");
+  const decide = async (action, changes) => {
+    if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+    try { await post(`/api/documents/${d.id}/review`, {action, reviewer: reviewer(), note: note.value, changes});
+          await openDocument(d.id, `Saved: ${action === "confirm" ? "confirmed" : "corrected"}.`); refresh(); }
+    catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+  };
+  const form = el("form", "fix"); form.hidden = true;
+  let n = 0;
+  const add = (label, control) => { const l = el("label", "", label); control.id = "dfix-" + (n++); l.htmlFor = control.id;
+    form.append(l, control); return control; };
+  const select = (pairs, current) => { const s = el("select");
+    pairs.forEach(([v, label]) => { const o = el("option", "", label); o.value = v; s.append(o); }); s.value = current ?? ""; return s; };
+  const role = add("Role", select(OPTIONS.roles.map(r => [r, ROLE[r]]), d.doc_role || "unknown"));
+  const signed = add("Signed", select(OPTIONS.signed.map(v => [v, SIGNED[v]]), d.signed_status || "unknown"));
+  const date = add("Effective date", el("input")); date.value = d.effective_date || ""; date.placeholder = "YYYY-MM-DD";
+  const amends = add("Amends", select([["", "— not an amendment / not known"], ...d.others.map(o => [String(o.id), o.name])],
+                                      d.amends_document_id ? String(d.amends_document_id) : ""));
+  const save = el("button", "act primary", "Save correction"); save.type = "submit"; form.append(el("span"), save);
+  form.onsubmit = e => { e.preventDefault();
+    decide("correct", {doc_role: role.value, signed_status: signed.value, effective_date: date.value, amends_document_id: amends.value}); };
+  const row = el("div", "row");
+  const b = (text, cls, fn) => { const x = el("button", "act " + cls, text); x.type = "button"; x.onclick = fn; return x; };
+  row.append(b("Confirm", "primary", () => decide("confirm")), b("Correct…", "", () => { form.hidden = !form.hidden; }));
+  box.append(note, row, form, msg);
+  body.append(box);
+  if (message) { msg.className = "good"; msg.textContent = message; }
+  if (!$("panel").open) $("panel").showModal();
+}
+
+// ---- contract sets
+async function loadSets() {
+  const sets = (await getJSON("/api/contract-sets")).sets, out = $("sets");
+  out.replaceChildren();
+  if (!sets.length) return out.append(el("p", "empty", "No contract documents yet."));
+  sets.forEach(s => {
+    out.append(el("h2", "", s.customer));
+    if (s.undecided_links) out.append(el("p", "medium", `${s.undecided_links} obligation(s) may be replaced by an amendment; nobody has decided yet (see the review queue).`));
+    out.append(table(["Document", "Role", "Signed", "Effective", "Amends", "Obligations", "Open items", "Details"], s.documents.map(d => {
+      const tr = el("tr", "row"); tr.tabIndex = 0; tr.style.cursor = "pointer";
+      tr.onclick = () => openDocument(d.id);
+      tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDocument(d.id); } };
+      tr.append(el("td", "name", d.name), el("td", "", ROLE[d.doc_role || "unknown"]),
+                el("td", d.signed_status === "draft" ? "medium" : d.signed_status === "executed" ? "" : "unknown", SIGNED[d.signed_status || "unknown"]),
+                el("td", d.effective_date ? "" : "unknown", d.effective_date || "not stated"),
+                el("td", "", d.doc_role === "amendment" ? (d.amends_name || "not linked") : "—"),
+                el("td", "", d.obligations), el("td", d.open_items ? "medium" : "", d.open_items),
+                el("td", "", {model: "model reading", confirmed: "confirmed", corrected: "corrected"}[d.details_status] || "not read"));
+      return tr;
+    })));
+  });
+}
+
+// ---- standard terms
+async function loadTerms() {
+  const data = await getJSON("/api/baselines"), out = $("terms");
+  out.replaceChildren();
+  const show = v => v == null || (Array.isArray(v) && !v.length) ? "none" : Array.isArray(v) ? v.join(", ") : String(v);
+  const approved = data.versions.filter(v => v.approved_at).map(v => v.version);
+  const inUse = approved.length ? Math.max(...approved) : null;
+  data.versions.slice().reverse().forEach(v => {
+    out.append(el("h2", "", `Version ${v.version}` + (v.version === inUse ? " · in use" : "")));
+    out.append(el("p", v.approved_at ? "good" : "medium", v.approved_at
+      ? `Approved by ${v.approved_by} on ${v.approved_at.replace("T", " ")}${v.note ? ". Note: " + v.note : ""}`
+      : `Not approved. From ${v.source}, added by ${v.created_by}.`));
+    const t = table(["Term", "Value"], Object.entries(data.fields).map(([k, label]) => {
+      const tr = el("tr"); tr.append(el("td", "", label), el("td", "", show(v.terms[k]))); return tr; }));
+    t.querySelector("table").classList.add("terms");
+    out.append(t);
+    if (!v.approved_at) {
+      const f = el("div", "qform"), note = el("input"); note.placeholder = "Note (optional)"; note.setAttribute("aria-label", "Approval note");
+      const msg = el("div"); msg.setAttribute("role", "status");
+      const b = el("button", "act primary", `Approve version ${v.version}`); b.type = "button";
+      b.onclick = async () => {
+        if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+        try { await post(`/api/baselines/${v.version}/approve`, {reviewer: reviewer(), note: note.value}); refresh(); }
+        catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+      };
+      f.style.marginTop = "10px"; f.append(nameField(), note, b); out.append(f, msg);
+    }
+  });
+  // A new version: starts from the newest one, and must be approved before it is used.
+  const last = data.versions[data.versions.length - 1].terms;
+  const det = el("details"); det.append(el("summary", "", "Propose a new version"));
+  const form = el("form", "fix"); const inputs = {};
+  Object.entries(data.fields).forEach(([k, label], i) => {
+    const l = el("label", "", label); let c;
+    if (k === "training_allowed") { c = el("select"); ["false", "true"].forEach(x => { const o = el("option", "", x); o.value = x; c.append(o); }); c.value = String(last[k]); }
+    else { c = el("input"); c.value = Array.isArray(last[k]) ? last[k].join(", ") : last[k] ?? ""; }
+    c.id = "term-" + i; l.htmlFor = c.id; inputs[k] = c; form.append(l, c);
+  });
+  const msg = el("div"); msg.setAttribute("role", "status");
+  const save = el("button", "act primary", "Save as a new version (not approved)"); save.type = "submit"; form.append(el("span"), save);
+  form.onsubmit = async e => { e.preventDefault();
+    if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+    const terms = {vendor: last.vendor};
+    Object.keys(data.fields).forEach(k => {
+      const v = inputs[k].value.trim();
+      terms[k] = k === "training_allowed" ? v === "true" : k === "residency_regions" ? v.split(",").map(x => x.trim()).filter(Boolean)
+               : k === "retention_scope_promised" ? v || null : Number(v); });
+    try { await post("/api/baselines", {terms, reviewer: reviewer()}); refresh(); }
+    catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+  };
+  det.append(nameField(), form, msg); out.append(det);
+}
+
+// ---- review queue
+async function loadQueue() {
+  const items = (await getJSON("/api/review-queue")).items;
+  $("t-queue").textContent = `Review queue (${items.length})`;
+  $("queuename").replaceChildren(nameField());
+  if (!items.length) return $("queue").replaceChildren(el("p", "empty", "No open review items."));
+  $("queue").replaceChildren(table(["What", "Customer", "Document", "Problem", ""], items.map(it => {
+    const tr = el("tr"), act = el("td");
+    if (it.kind === "precedence" && it.pair) {
+      act.append(pairBox(it.pair, null));
+    } else if (it.obligation_id) {
+      const b = el("button", "act", "Open obligation"); b.type = "button";
+      b.onclick = () => openObligation(it.obligation_id); act.append(b);
+    } else {
+      const f = el("div", "qform"), note = el("input"); note.placeholder = "Note (required)";
+      note.setAttribute("aria-label", "Note for this item");
+      const go = outcome => async () => {
+        if (!reviewer()) return alert(NAME_FIRST);
+        try { await post(`/api/review-items/${it.id}`, {outcome, reviewer: reviewer(), note: note.value}); refresh(); }
+        catch (err) { alert(err.message); }
+      };
+      const r = el("button", "act", "Resolve"); r.type = "button"; r.onclick = go("resolved");
+      const d = el("button", "act", "Dismiss"); d.type = "button"; d.onclick = go("dismissed");
+      if (it.document_id && ["uncertain_document", "uncertain_link", "amendment_check", "reextraction_differs"].includes(it.kind)) {
+        const o = el("button", "act", "Open document"); o.type = "button"; o.onclick = () => openDocument(it.document_id); f.append(o);
+      }
+      f.append(note, r, d); act.append(f);
+    }
+    const prob = el("td", "", it.problem);
+    const earlier = it.kind === "precedence" && it.detail ? JSON.parse(it.detail) : null;
+    if (earlier) prob.append(el("span", "sub", `Decided before by ${earlier.by}: ${earlier.earlier_decision === "replaces"
+      ? "the amendment replaces it" : "both apply"} (“${earlier.note}”). That decision stopped applying when a document or obligation changed, so it is asked again.`));
+    else if (it.detail) { const det = el("details"); det.append(el("summary", "", "details"), el("pre", "raw", it.detail)); prob.append(det); }
+    tr.append(el("td", "", KIND[it.kind] || it.kind), el("td", "", it.customer || "—"),
+              el("td", "name", it.document_name || "—"), prob, act);
+    return tr;
+  })));
+}
+
+// ---- imports and coverage
+async function loadCoverage() {
+  const c = await getJSON("/api/coverage");
+  const sumOf = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const reviewed = (c.obligations_by_review.confirmed || 0) + (c.obligations_by_review.corrected || 0);
+  const bar = $("coverbar"); bar.replaceChildren();
+  bar.append(`Coverage: ${c.documents} documents · ${sumOf(c.obligations_by_check)} obligations, ${reviewed} reviewed by a person · ` +
+             `${sumOf(c.obligations_by_check) - reviewed - (c.obligations_by_review.rejected || 0)} AI-extracted, not yet reviewed`);
+  if (c.gaps.length) bar.append(" · ", el("span", "issues", `⚠ ${c.gaps.length} coverage issue${c.gaps.length > 1 ? "s" : ""}: the register may be incomplete`));
+  const det = el("button", "", "Details"); det.type = "button"; det.onclick = () => showSub("coverage"); bar.append(" ", det);
+  const out = $("coverage"); out.replaceChildren();
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const stats = el("div", "stats");
+  [[sum(c.files_by_outcome), "files received (all imports)"], [c.documents, "distinct documents"],
+   [`${c.contract_documents_read} / ${c.contract_documents}`, "contract documents read for obligations"],
+   [sum(c.obligations_by_check), "obligations extracted"],
+   [(c.obligations_by_review.confirmed || 0) + (c.obligations_by_review.corrected || 0), "reviewed by a person"],
+   [sum(c.open_review_items), "open review items"]].forEach(([n, label]) => {
+    const s = el("div", "stat"); s.append(el("b", "", n), el("span", "", label)); stats.append(s); });
+  out.append(stats);
+  out.append(c.gaps.length ? el("div", "warn", c.gaps.join(" "))
+    : el("p", "empty", "Every file received was read, and every contract document was read for obligations. " +
+         "This shows what was processed. It does not show that nothing inside a document was missed."));
+  out.append(el("h2", "", "Documents"));
+  out.append(table(["Document", "Type", "Customer", "Pages", "Read for obligations", "Obligations", "Copies received"],
+    c.documents_list.map(d => { const tr = el("tr");
+      tr.append(el("td", "name", d.name), el("td", "", d.label || "—"), el("td", "", d.customer || "—"),
+                el("td", d.unreadable_pages ? "medium" : "", d.pages + (d.unreadable_pages ? ` (${d.unreadable_pages} unreadable)` : "")),
+                el("td", "", ["contract", "dpa"].includes(d.label) ? (d.read_for_obligations ? "yes" : "NO") : "not a contract"),
+                el("td", "", d.obligations), el("td", "", d.copies)); return tr; })));
+  if (c.not_read_files.length) {
+    out.append(el("h2", "", "Files that could not be read"));
+    out.append(table(["File", "Outcome", "Reason"], c.not_read_files.map(f => { const tr = el("tr");
+      tr.append(el("td", "name", f.name + (f.times_received > 1 ? ` (received ${f.times_received} times)` : "")),
+                el("td", "", f.outcome), el("td", "", f.reason)); return tr; })));
+  }
+  out.append(el("h2", "", "Imports"));
+  out.append(table(["Import", "Started", "Finished", "State", "Files"], c.imports.map(i => { const tr = el("tr");
+    tr.append(el("td", "", "#" + i.id), el("td", "", i.started_at.replace("T", " ")),
+              el("td", "", (i.finished_at || "—").replace("T", " ")),
+              el("td", i.state === "error" ? "high" : "", i.state + (i.error ? ": " + i.error : "")),
+              el("td", "", i.files)); return tr; })));
+}
+
+async function refresh() {
+  await loadOptions();
+  await Promise.all([loadRegister(), loadQueue(), loadCoverage(), loadSets(), loadTerms(), loadQuestionnaires(), loadKB()]);
+}
+
+// ---- questionnaires (Phase 5): load one, draft each answer, a person approves
+const QSTATUS = {human_reviewed: "Approved", supported: "Supported, not reviewed", ambiguous: "Ambiguous",
+                 conflicting: "Conflicting", not_found: "Not found", not_drafted: "Not drafted"};
+let QOPEN = null;               // the questionnaire on screen
+
+function statusPill(status) { return el("span", "pill s-" + status, QSTATUS[status] || status); }
+function countLine(counts) {
+  return Object.entries(QSTATUS).filter(([k]) => counts[k]).map(([k, label]) => `${counts[k]} ${label.toLowerCase()}`).join(" · ");
+}
+
+async function loadQuestionnaires() {
+  const sel = $("q-customer"), keep = sel.value;
+  sel.replaceChildren(sel.options[0]);
+  (OPTIONS.all_customers || []).forEach(c => sel.append(new Option("Customer: " + c.name, c.id)));
+  sel.value = keep;
+  const data = await getJSON("/api/questionnaires"), box = $("qlist");
+  if (!data.questionnaires.length) { box.replaceChildren(el("p", "empty", "No questionnaires loaded yet.")); return; }
+  const rows = data.questionnaires.map(q => {
+    const tr = el("tr", "row" + (QOPEN && QOPEN.id === q.id ? " on" : "")); tr.tabIndex = 0;
+    tr.append(el("td", "", q.name), el("td", "", q.customer || "not chosen"),
+              el("td", "", `${q.questions} questions`), el("td", "", countLine(q.counts)),
+              el("td", "", `${q.loaded_by}, ${q.loaded_at.replace("T", " ")}`));
+    tr.onclick = () => openQuestionnaire(q.id);
+    tr.onkeydown = e => { if (e.key === "Enter") openQuestionnaire(q.id); };
+    return tr;
+  });
+  const t = table(["Questionnaire", "Customer", "Questions", "Answers", "Loaded"], rows);
+  t.querySelector("table").classList.add("reg");
+  box.replaceChildren(t);
+}
+
+$("qload").onsubmit = async e => {
+  e.preventDefault();
+  const msg = $("qmsg"), file = $("q-file").files[0];
+  if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+  if (!file) { msg.className = "bad"; msg.textContent = "Choose a questionnaire file first."; return; }
+  const form = new FormData();
+  form.append("file", file); form.append("customer_id", $("q-customer").value); form.append("reviewer", reviewer());
+  ["product", "deployment", "region"].forEach(f => form.append(f, $("q-" + f).value));
+  form.append("use_contracts", $("q-contracts").checked ? "1" : "");
+  if ($("q-contracts").checked && !$("q-customer").value) { msg.className = "bad"; msg.textContent = "Choose the customer first: only that customer's contracts can be used."; return; }
+  msg.className = ""; msg.textContent = "Reading the questions (one model call, usually under a minute)…";
+  try {
+    const out = await getJSON("/api/questionnaires", {method: "POST", body: form});
+    msg.textContent = ""; $("q-file").value = "";
+    await openQuestionnaire(out.id); loadQuestionnaires();
+  } catch (err) { msg.className = "bad"; msg.textContent = err.message; }
+};
+
+async function openQuestionnaire(id) {
+  QOPEN = await getJSON("/api/questionnaires/" + id);
+  const q = QOPEN, view = $("qview");
+  const head = el("div", "qhead"), title = el("div");
+  title.append(el("h3", "", q.name), el("span", "sub",
+    `From ${q.customer || "no customer chosen"} · loaded by ${q.loaded_by}, ${q.loaded_at.replace("T", " ")}`));
+  const buttons = el("div", "qform");
+  const all = el("button", "act primary", "Draft all not yet drafted"); all.type = "button"; all.onclick = draftAll;
+  const exp = el("a", "act", "Export spreadsheet (CSV)"); exp.href = `/api/questionnaires/${q.id}/export`;
+  const chk = el("button", "act", "Check against contract"); chk.type = "button"; chk.onclick = checkConsistency;
+  buttons.append(all, chk, exp);
+  head.append(title, buttons);
+  const counts = el("div", "counts"); counts.id = "qcounts"; counts.setAttribute("aria-live", "polite");
+  const progress = el("div", "sub"); progress.id = "qprogress"; progress.setAttribute("role", "status");
+  const warn = el("div");
+  if (q.problems.length || q.possible_misses.length) {
+    const w = el("div", "warn");
+    w.append(el("b", "", "Check the list of questions. "),
+             "The model lists the questions; code keeps only those found word for word in the file.");
+    const ul = el("ul");
+    q.problems.forEach(p => ul.append(el("li", "", p)));
+    q.possible_misses.forEach(m => {
+      const li = el("li", "", `Looks like a question but is not in the list: “${m.line}” `);
+      const b = el("button", "act", "Add it as a question"); b.type = "button";
+      b.onclick = () => addQuestion(m.line.replace(/^\s*[\dA-Za-z]+(\.\d+)*[.)]?\s+(?=\S)/, ""), (m.line.match(/^\s*(\d+(\.\d+)*)/) || [])[1]);
+      li.append(b); ul.append(li);
+    });
+    w.append(ul); warn.append(w);
+  }
+  const add = el("form", "qform"); add.style.margin = "10px 0";
+  const ref = el("input"); ref.placeholder = "Number"; ref.size = 5; ref.setAttribute("aria-label", "Question number");
+  const text = el("input"); text.placeholder = "Add a question the list missed"; text.setAttribute("aria-label", "Question text");
+  const go = el("button", "act", "Add"); go.type = "submit";
+  add.append(ref, text, go);
+  add.onsubmit = e => { e.preventDefault(); addQuestion(text.value, ref.value); };
+  const cards = el("div"); cards.id = "qcards";
+  q.items.forEach(item => cards.append(itemCard(item)));
+  const cons = el("div"); cons.id = "qcons";
+  view.replaceChildren(el("h2", "", "Questionnaire"), head, scopeForm(q), counts, progress, cons, warn, cards, add);
+  showConsistency();
+  showCounts();
+  loadQuestionnaires();
+}
+
+// What the drafts are drawn from: Knowledge Base scope, and whether this customer's contracts are used.
+function scopeForm(q) {
+  const f = el("form", "scopeform"), inputs = {};
+  f.append("Drafts use the Knowledge Base for");
+  [["product", "scope-products"], ["deployment", "scope-deployments"], ["region", "scope-regions"]].forEach(([k, list]) => {
+    const i = el("input"); i.value = q.scope[k] || ""; i.placeholder = "any " + k; i.setAttribute("list", list);
+    i.setAttribute("aria-label", k); inputs[k] = i; f.append(i); });
+  const box = el("input"); box.type = "checkbox"; box.checked = q.use_contracts; box.disabled = !q.customer_id;
+  const lab = el("label"); lab.append(box, q.customer_id ? ` plus ${q.customer}'s contracts (customer-specific)` : " (no customer: no contracts)");
+  const save = el("button", "act", "Save"); save.type = "submit";
+  const msg = el("span"); f.append(lab, save, msg);
+  f.onsubmit = async e => { e.preventDefault();
+    if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+    try { await post(`/api/questionnaires/${q.id}/scope`, {reviewer: reviewer(), use_contracts: box.checked,
+            scope: {product: inputs.product.value, deployment: inputs.deployment.value, region: inputs.region.value}});
+          await openQuestionnaire(q.id); }
+    catch (err) { msg.className = "bad"; msg.textContent = err.message; } };
+  const wrap = el("div"); wrap.append(f, el("span", "sub", "Changing this affects new drafts only; each draft lists what it searched."));
+  return wrap;
+}
+
+function basisLine(basis) {
+  const b = el("div", "basis"); b.append("Basis: ");
+  basis.forEach(x => b.append(el("span", /Implemented/.test(x) ? "implemented" : /promise/.test(x) ? "promise" : "", x)));
+  return b;
+}
+
+function showCounts() {
+  const counts = {};
+  QOPEN.items.forEach(i => counts[i.status] = (counts[i.status] || 0) + 1);
+  $("qcounts").replaceChildren(el("span", "", `${QOPEN.items.length} questions: ${countLine(counts)}`));
+}
+
+function replaceItem(item) {
+  const n = QOPEN.items.findIndex(i => i.id === item.id);
+  if (n >= 0) QOPEN.items[n] = item; else QOPEN.items.push(item);
+  const old = document.getElementById("qi-" + item.id), card = itemCard(item);
+  if (old) old.replaceWith(card); else $("qcards").append(card);
+  showCounts();
+}
+
+async function addQuestion(text, ref) {
+  if (!reviewer()) { $("qprogress").textContent = NAME_FIRST; return; }
+  try { replaceItem(await post(`/api/questionnaires/${QOPEN.id}/items`, {text, ref, reviewer: reviewer()}));
+        $("qprogress").textContent = "Question added."; }
+  catch (err) { $("qprogress").textContent = err.message; }
+}
+
+async function draftOne(item) {
+  const card = document.getElementById("qi-" + item.id);
+  const msg = card && card.querySelector(".qmsg");
+  if (msg) { msg.className = "qmsg sub"; msg.textContent = "Searching and drafting…"; }
+  try { replaceItem(await post(`/api/questionnaire-items/${item.id}/draft`, {})); return true; }
+  catch (err) { if (msg) { msg.className = "qmsg bad"; msg.textContent = err.message; } return false; }
+}
+
+async function draftAll() {
+  const todo = QOPEN.items.filter(i => i.status === "not_drafted");
+  let done = 0, failed = 0;
+  const say = () => $("qprogress").textContent = todo.length
+    ? `Drafted ${done} of ${todo.length}` + (failed ? `, ${failed} failed (see the cards)` : "") + (done + failed < todo.length ? "…" : ".")
+    : "Every question already has a draft. Use “Draft again” on a card to redraft it.";
+  say();
+  const queue = todo.slice();
+  const worker = async () => { while (queue.length) { const ok = await draftOne(queue.shift()); ok ? done++ : failed++; say(); } };
+  await Promise.all([worker(), worker(), worker()]);   // three at a time
+  if (done && QOPEN.customer_id) await checkConsistency();   // new answers: compare them with the contract
+  loadQuestionnaires();
+}
+
+// ---- consistency with the customer's contract (fixed rules, run on request and after drafting)
+async function checkConsistency() {
+  $("qcons").replaceChildren(el("div", "cons", "Comparing the answers with this customer's contract…"));
+  try { await post(`/api/questionnaires/${QOPEN.id}/check`, {}); }
+  catch (err) { $("qcons").replaceChildren(el("div", "cons bad", "Consistency check failed: " + err.message)); return; }
+  await openQuestionnaire(QOPEN.id);
+}
+function showConsistency() {
+  const c = QOPEN.consistency, box = $("qcons");
+  if (!c) return box.replaceChildren(el("div", "cons", QOPEN.customer_id
+    ? "Not yet checked against this customer's contract. Use “Check against contract”."
+    : "No customer chosen, so there is no contract to check against."));
+  const stale = QOPEN.items.some(i => i.consistency.state === "out_of_date");
+  const d = el("div", "cons" + (c.findings.length ? " conflict" : ""));
+  if (c.note) d.append(c.note);
+  else d.append(el("b", "", c.findings.length ? `${c.findings.length} conflict${c.findings.length > 1 ? "s" : ""} with the contract` : "No conflict found by the rules"),
+    ` · ${c.not_comparable.length} not comparable · compared ${c.compared.answers} answers and ${c.compared.earlier_answer_documents} earlier questionnaire(s) with ${c.compared.contract_documents} contract document(s) · ${c.created_at.replace("T", " ")}`,
+    el("span", "sub", "Fixed rules on six topics. “No conflict found” is not a legal review; anything the rules cannot settle is listed on the question as not comparable."));
+  if (stale) d.append(el("span", "sub medium", "Some answers changed since this check. Run it again."));
+  box.replaceChildren(d);
+}
+function consistencyBox(item) {
+  const c = item.consistency || {};
+  if (!c.findings || (!c.findings.length && !c.not_comparable.length)) return null;
+  const box = el("div", "cons" + (c.findings.length ? " conflict" : ""));
+  if (c.state === "out_of_date") box.append(el("span", "sub medium", "The answer changed after this check; it may no longer apply."));
+  const show = (f, head) => {
+    box.append(el("b", "", head + f.title), el("span", "sub", `Rule: ${f.rule}`));
+    const pair = el("div", "pair");
+    pair.append(source("Contract", f.contract));
+    if (f.source === "earlier") pair.append(source("Earlier answer", f.answer));
+    else { const fig = el("figure"); fig.append(el("figcaption", "", "This draft answer"), el("blockquote", "", (f.answer && f.answer.quote) || "")); pair.append(fig); }
+    box.append(pair);
+  };
+  c.findings.forEach(f => show(f, f.source === "earlier" ? "Earlier answer conflicts with the contract: " : "Conflicts with the contract: "));
+  c.not_comparable.forEach(f => box.append(el("span", "sub unclear", "Not comparable: " + (f.why || f.title))));
+  return box;
+}
+
+function itemCard(item) {
+  const card = el("article", "card s-" + item.status); card.id = "qi-" + item.id;
+  const head = el("header");
+  head.append(el("b", "", item.ref || "—"), statusPill(item.status));
+  if (item.added_by !== "model, checked by code") head.append(el("span", "what", `added by ${item.added_by}` + (item.in_file ? "" : " (not found in the file)")));
+  card.append(head, el("h3", "", item.text));
+  const cbox = consistencyBox(item); if (cbox) card.append(cbox);
+  const msg = el("div", "qmsg"); msg.setAttribute("role", "status");
+  const d = item.draft;
+
+  if (item.approved) {
+    const a = el("div", "approved");
+    a.append(el("span", "good", `${item.approved.action === "left_blank" ? "Left blank on purpose" : "Approved" + (item.approved.edited ? " (edited)" : "")} by ${item.approved.reviewer}, ${item.approved.at.replace("T", " ")}`));
+    if (item.approved.note) a.append(el("span", "sub", "Note: " + item.approved.note));
+    if (item.approved.answer) a.append(el("blockquote", "", item.approved.answer));
+    card.append(a);
+  }
+  if (!d && !item.approved) {
+    card.append(el("p", "sub", "Not drafted yet."));
+  }
+  let answer = null;
+  if (!item.approved) {
+    answer = el("textarea", "answer"); answer.value = (d && d.answer) || "";
+    answer.placeholder = d && d.status === "not_found" ? "Left blank: nothing found. Type an answer only if you know it from elsewhere (add a note)." : "Answer";
+    answer.setAttribute("aria-label", "Answer to " + (item.ref || "this question"));
+    if (d) card.append(answer);
+  }
+  if (d) {
+    const label = item.approved ? "The draft the approval was based on" : `Draft (${QSTATUS[item.status]}${item.status !== d.status ? "; drafting check alone said " + QSTATUS[d.status].toLowerCase() : ""})`;
+    card.append(el("span", "sub", `${label}, ${d.created_at.replace("T", " ")}. Why:`));
+    const ul = el("ul", "reasons"); d.reasons.forEach(r => ul.append(el("li", "", r))); card.append(ul);
+    if (d.basis && d.basis.length) card.append(basisLine(d.basis));
+    if (d.sources.length) {
+      const box = el("div", "sources");
+      d.sources.forEach(s => {
+        const f = el("figure", "open"); f.tabIndex = 0; f.setAttribute("role", "button");
+        f.setAttribute("aria-label", `Show this quote in ${s.doc}`);
+        f.append(el("figcaption", "", `${s.kind}  ·  ${s.doc}`), el("blockquote", "", s.quote));
+        const proof = el("div", "proof"); proof.append(el("span", "ok", "Source text matched")); f.append(proof);
+        const part = {hash: s.hash, start: s.start, end: s.end, doc: s.doc, ref: s.kind, page: null};
+        const go = () => s.answer_id ? openAnswer(s.answer_id) : openDoc(part);
+        f.onclick = go;
+        f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+        box.append(f);
+      });
+      card.append(box);
+    }
+    const searched = el("details"); searched.open = d.status === "not_found";
+    searched.append(el("summary", "", "What was searched"));
+    const sl = el("ul"); d.searched.forEach(x => sl.append(el("li", "", x))); searched.append(sl);
+    card.append(searched);
+  }
+
+  const row = el("div", "review");
+  const note = el("input"); note.placeholder = "Note (needed unless approving a supported draft as it is)";
+  note.setAttribute("aria-label", "Note"); note.style.flex = "1 1 260px";
+  const decide = action => async () => {
+    if (!reviewer()) { msg.className = "qmsg bad"; msg.textContent = NAME_FIRST; return; }
+    try { replaceItem(await post(`/api/questionnaire-items/${item.id}/decide`,
+            {action, reviewer: reviewer(), note: note.value, answer: answer ? answer.value : null})); loadQuestionnaires(); }
+    catch (err) { msg.className = "qmsg bad"; msg.textContent = err.message; }
+  };
+  const button = (text, fn) => { const b = el("button", "", text); b.type = "button"; b.onclick = fn; return b; };
+  if (item.approved) {
+    row.append(note, button("Reopen", decide("reopen")));
+    if (item.reusable) card.append(el("span", "sub good", `Saved to the Knowledge Base as reusable answer #${item.reusable.id} by ${item.reusable.by}, ${item.reusable.at.replace("T", " ")}`));
+    else if (item.approved.answer) row.append(button("Save as reusable answer", async () => {
+      if (!reviewer()) { msg.className = "qmsg bad"; msg.textContent = NAME_FIRST; return; }
+      try { replaceItem(await post(`/api/questionnaire-items/${item.id}/reuse`, {reviewer: reviewer(), note: note.value})); loadKB(); }
+      catch (err) { msg.className = "qmsg bad"; msg.textContent = err.message; } }));
+  } else {
+    if (d) row.append(note, button("Approve this answer", decide("approve")), button("Leave blank on purpose", decide("leave_blank")));
+    row.append(button(d ? "Draft again" : "Draft answer", () => draftOne(item)));
+  }
+  card.append(row, msg);
+  if (item.history.length) {
+    const h = el("details"); h.append(el("summary", "", "History"));
+    const ul = el("ul"); item.history.forEach(x => ul.append(el("li", "", `${x.at.replace("T", " ")} · ${x.who} · ${x.what}`)));
+    h.append(ul); card.append(h);
+  }
+  return card;
+}
+
+// ---- the Knowledge Base: what answers are drafted from. A person approves each entry.
+const KB_HELP = {"policy": "what should happen", "procedure": "how it is done", "product documentation": "what the product does",
+                 "implementation evidence": "shows a control is in place"};
+const scopeText = e => ["product", "deployment", "region"].map(k => e[k]).filter(Boolean).join(" · ") || "all products, deployments and regions";
+
+async function loadKB() {
+  const kb = await getJSON("/api/kb"), out = $("kb");
+  const current = kb.entries.filter(e => !e.retired_at), retired = kb.entries.filter(e => e.retired_at);
+  const answers = kb.answers.filter(a => !a.retired_at);
+  out.replaceChildren();
+  out.append(el("p", "empty", "Questionnaire answers are drafted only from what is approved here. Customer contracts stay in the " +
+    "register: they are promises to one customer, so they are never a general source."));
+  const stats = el("div", "stats");
+  [[current.length, "approved documents"], [answers.length, "reusable answers"], [kb.candidates.length, "waiting for approval"],
+   [(kb.kept_out.contract || 0) + (kb.kept_out.dpa || 0), "contracts kept in the register"]].forEach(([n, label]) => {
+    const s = el("div", "stat"); s.append(el("b", "", n), el("span", "", label)); stats.append(s); });
+  out.append(stats, nameField());
+
+  const act = async (url, body, msg) => {
+    if (!reviewer()) { msg.className = "bad"; msg.textContent = NAME_FIRST; return; }
+    try { await post(url, {...body, reviewer: reviewer()}); loadKB(); }
+    catch (err) { msg.className = "bad"; msg.textContent = err.message; } };
+  const retireCell = (url) => { const td = el("td"), msg = el("div"), note = el("input"); note.placeholder = "Why retire";
+    note.setAttribute("aria-label", "Why retire"); const b = el("button", "act", "Retire"); b.type = "button";
+    b.onclick = () => act(url, {note: note.value}, msg); td.append(note, " ", b, msg); return td; };
+
+  out.append(el("h2", "", "Approved documents"));
+  out.append(current.length ? table(["Document", "Kind", "Applies to", "Approved", ""], current.map(e => { const tr = el("tr");
+      const name = el("td", "name"); const a = el("a", "", e.name || "document"); a.href = "#";
+      a.onclick = ev => { ev.preventDefault(); openWhole(e.sha256, e.name, `${e.kind}, approved by ${e.approved_by}`); }; name.append(a);
+      tr.append(name, el("td", "", `${e.kind} (${KB_HELP[e.kind]})`), el("td", "", scopeText(e)),
+                el("td", "", `${e.approved_by}, ${e.approved_at.replace("T", " ")}` + (e.note ? ` · ${e.note}` : "")),
+                retireCell(`/api/kb/documents/${e.id}/retire`)); return tr; }))
+    : el("p", "empty", "Nothing approved yet. Approve company documents below; until then every draft is “not found”."));
+
+  out.append(el("h2", "", "Reusable answers"));
+  out.append(answers.length ? table(["Question", "Approved answer", "Basis and sources", "Approved", ""], answers.map(a => { const tr = el("tr");
+      const src = el("td"); src.append(basisLine(a.basis));
+      a.sources.forEach(s => { const link = el("a", "", `${s.kind} · ${s.doc}`); link.href = "#"; link.style.display = "block";
+        link.onclick = ev => { ev.preventDefault(); s.answer_id ? openAnswer(s.answer_id) : openDoc({...s, ref: s.kind, page: null}); }; src.append(link); });
+      tr.append(el("td", "", a.question), el("td", "", a.answer), src,
+                el("td", "", `${a.approved_by}, ${a.approved_at.replace("T", " ")}` + (a.from ? ` · from ${a.from.name}` : "") + ` · ${scopeText(a)}`),
+                retireCell(`/api/kb/answers/${a.id}/retire`)); return tr; }))
+    : el("p", "empty", "None yet. After a questionnaire answer is approved, use “Save as reusable answer” on it. " +
+         "Answers that rely on a contract or name the customer cannot be saved."));
+
+  out.append(el("h2", "", "Waiting for approval"));
+  if (!kb.candidates.length) out.append(el("p", "empty", "Every company document is either approved or retired."));
+  else out.append(table(["Document", "Sorted as", "Approve as", ""], kb.candidates.map(c => { const tr = el("tr");
+      const kind = el("select"); kind.setAttribute("aria-label", "Kind of source");
+      kind.append(new Option("Choose kind…", ""), ...kb.kinds.map(k => new Option(`${k} (${KB_HELP[k]})`, k)));
+      const fields = {}, row = el("div", "kbrow"); row.append(kind);
+      [["product", "scope-products"], ["deployment", "scope-deployments"], ["region", "scope-regions"]].forEach(([k, list]) => {
+        const i = el("input"); i.placeholder = "any " + k; i.setAttribute("list", list); i.setAttribute("aria-label", k);
+        fields[k] = i; row.append(i); });
+      const replaces = el("select"); replaces.setAttribute("aria-label", "Replaces");
+      replaces.append(new Option("Replaces nothing", ""), ...current.map(e => new Option("Replaces " + e.name, e.id)));
+      row.append(replaces);
+      const msg = el("div"), b = el("button", "act primary", "Approve into Knowledge Base"); b.type = "button";
+      b.onclick = () => act("/api/kb/documents", {document_id: c.id, kind: kind.value, replaces: replaces.value || null,
+        scope: {product: fields.product.value, deployment: fields.deployment.value, region: fields.region.value}}, msg);
+      const name = el("td", "name"); const a = el("a", "", c.name || "document"); a.href = "#";
+      a.onclick = ev => { ev.preventDefault(); openWhole(c.sha256, c.name, "not yet approved into the Knowledge Base"); }; name.append(a);
+      const go = el("td"); go.append(b, msg);
+      tr.append(name, el("td", "", c.label), el("td", "", "").appendChild(row).parentNode, go); return tr; })));
+  out.append(el("p", "sub", `Kept out of the Knowledge Base: ${(kb.kept_out.contract || 0) + (kb.kept_out.dpa || 0)} contract documents ` +
+    `(in the register) and ${kb.kept_out.questionnaire || 0} earlier questionnaires (their answers come in only once a person saves them as reusable answers).`));
+  if (retired.length) {
+    const d = el("details"); d.append(el("summary", "", `Retired (${retired.length})`));
+    d.append(table(["Document", "Kind", "Retired", "Why"], retired.map(e => { const tr = el("tr");
+      tr.append(el("td", "name", e.name || "document"), el("td", "", e.kind),
+                el("td", "", `${e.retired_by}, ${e.retired_at.replace("T", " ")}`), el("td", "", e.retired_note || "")); return tr; })));
+    out.append(d);
+  }
+}
+
+async function openWhole(sha, name, where) {
+  const res = await fetch("/api/doc/" + sha.slice(0, 16));
+  if (!res.ok) return;
+  $("doctext").textContent = (await res.json()).text;
+  $("docname").textContent = name || "document"; $("docwhere").textContent = where;
+  $("viewer").showModal(); $("doctext").scrollTop = 0;
+}
+
+async function openAnswer(id) {
+  const a = await getJSON("/api/kb/answers/" + id);
+  $("docname").textContent = `Approved answer #${a.id}` + (a.retired_at ? " (retired)" : "");
+  $("docwhere").textContent = `Approved by ${a.approved_by}, ${a.approved_at.replace("T", " ")} · applies to ${scopeText(a)}` +
+    (a.from ? ` · first written for ${a.from.name}` : "");
+  $("doctext").textContent = `Question: ${a.question}\n\nApproved answer: ${a.answer}\n\nBasis: ${a.basis.join(", ")}\n\nSources:\n` +
+    a.sources.map(s => `  [${s.kind}] ${s.doc}: “${s.quote}”`).join("\n");
+  $("viewer").showModal();
+}
+
+// On opening: load the register; show the latest import's progress if one is running.
+refresh();
+fetch("/api/latest").then(r => r.json()).then(latest => {
+  if (latest.job) fetch("/api/job/" + latest.job).then(r => r.json()).then(job => {
+    if (job.state === "running") { $("progress").style.display = "block"; poll(latest.job); }
+    else if (job.state === "done") render(job); });
+});
+
+// ---- shared helpers: tables, quotes, the document viewer
+function table(heads, rows) {
+  const wrap = el("div", "tablewrap"), t = el("table"), hr = el("tr");
+  heads.forEach(h => hr.append(el("th", "", h)));
+  t.append(hr); rows.forEach(r => t.append(r)); wrap.append(t);
+  return wrap;
+}
+function source(label, part) {
+  const f = el("figure");
+  if (!part) {
+    f.append(el("figcaption", "", label), el("blockquote", "", "No matching answer on file."));
+    return f;
+  }
+  const where = part.page ? `, page ${part.page}` : "";
+  f.append(el("figcaption", "", `${label} ${part.ref}  ·  ${part.doc}${where}`));
+  f.append(el("blockquote", "", part.quote));
+  const proof = el("div", "proof");
+  proof.append(el("span", "ok", "Source text matched"), el("span", "",
+    part.check === "number" ? "  ·  " : "  ·  yes/no or region read by the model, not confirmed by code"));
+  if (part.check === "number") proof.append(el("span", "ok", "✓ value and unit are written in the quote"));
+  f.append(proof);
+  // Click to see the sentence highlighted inside the full document.
+  f.className = "open"; f.tabIndex = 0; f.setAttribute("role", "button");
+  f.setAttribute("aria-label", `Show this quote in ${part.doc}`);
+  f.onclick = () => openDoc(part);
+  f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDoc(part); } };
+  return f;
+}
+
+async function openDoc(part) {
+  const res = await fetch("/api/doc/" + part.hash);
+  if (!res.ok) return;
+  const text = (await res.json()).text, box = $("doctext"), mark = el("mark", "", text.slice(part.start, part.end));
+  box.replaceChildren(text.slice(0, part.start), mark, text.slice(part.end));
+  $("docname").textContent = part.doc;
+  $("docwhere").textContent = `Highlighted: ${part.ref}` + (part.page ? `, page ${part.page}` : "") +
+    `, characters ${part.start} to ${part.end} of the text read from this file`;
+  $("viewer").showModal();
+  mark.scrollIntoView({block: "center"});
+}
+
+// A person's own verdict on a finding. Saved by the server, so it is still there after a re-drop.
+function reviewRow(f) {
+  const row = el("div", "review");
+  const set = async status => {
+    const res = await fetch("/api/review", {method: "POST", headers: {"Content-Type": "application/json"},
+                                            body: JSON.stringify({id: f.id, status})});
+    if (res.ok) { f.review = (await res.json()).status || null; draw(); }
+  };
+  const button = (text, status) => { const b = el("button", "", text); b.type = "button";
+                                     b.onclick = () => set(status); return b; };
+  const draw = () => {
+    if (f.review === "confirmed") row.replaceChildren(el("span", "confirmed", "✓ Confirmed by a person"), button("Undo", "clear"));
+    else if (f.review === "wrong") row.replaceChildren(el("span", "wrong", "✗ Marked wrong by a person"), button("Undo", "clear"));
+    else row.replaceChildren(el("span", "", "Not yet reviewed by a person."),
+                             button("I checked the quotes: correct", "confirmed"), button("Mark wrong", "wrong"));
+  };
+  draw();
+  return row;
+}
+
+// ---- one import: how the files were organized
+const LABEL = {contract: "contract", dpa: "data processing agreement", questionnaire: "questionnaire", policy: "policy",
+               trust: "trust document", amendment: "amendment", other: "other"};
+function render(job) {
+  const out = $("results"), cov = job.coverage, ob = job.obligations || {};
+  const secs = job.started_at && job.finished_at ? Math.round((new Date(job.finished_at) - new Date(job.started_at)) / 1000) : null;
+  const stats = el("div", "stats");
+  [[cov.received, "files received"], [cov.received - cov.skipped, "unique documents"], [cov.duplicates, "exact duplicates"],
+   [cov.skipped - cov.duplicates + cov.failed, "unreadable or failed"], [job.customers.length, "customers"],
+   [ob.extracted || 0, "obligations extracted"], [ob.failed || 0, "source text not matched"],
+   [job.review.length + (ob.review_items || 0), "items for a person"]].forEach(([n, label]) => {
+    const s = el("div", "stat"); s.append(el("b", "", n), el("span", "", label)); stats.append(s);
+  });
+  out.append(el("h2", "", "Latest import, organized"), stats);
+  out.append(el("p", "sub", (secs != null ? `Took ${secs} s. ` : "") +
+    `Model use: ${job.model.calls} new calls (${job.model.tokens.toLocaleString()} tokens); ` +
+    `${job.model.reused} answers reused from earlier runs (cached, not new work).`));
+  if (cov.left_out) out.append(el("div", "warn",
+    `${cov.left_out} file${cov.left_out > 1 ? "s were" : " was"} received but could not be fully used. They are listed below with the reason.`));
+
+  // By customer: which documents each customer has
+  const byCust = {};
+  job.files.forEach(f => { const k = f.customer || "No customer (company-wide or unknown)";
+    (byCust[k] = byCust[k] || []).push(f); });
+  const custRows = Object.keys(byCust).sort().map(k => {
+    const r = el("tr"), counts = {};
+    byCust[k].forEach(f => counts[f.label] = (counts[f.label] || 0) + 1);
+    r.append(el("td", "", k), el("td", "", byCust[k].length),
+             el("td", "", Object.entries(counts).map(([l, n]) => `${n} ${LABEL[l] || l}`).join(", ")));
+    return r; });
+  out.append(el("h2", "", "By customer"), table(["Customer", "Documents", "Kinds"], custRows));
+
+  const files = el("details"); files.append(el("summary", "", `Every file (${cov.received})`));
+  const rows = job.files.map(f => { const r = el("tr");
+    r.append(el("td", "name", f.name), el("td", "", LABEL[f.label] || f.label), el("td", "", f.customer || "—"),
+             el("td", "", f.status)); return r; });
+  job.skipped.forEach(s => { const r = el("tr", "skip");
+    r.append(el("td", "name", s.name), el("td", "", "skipped"), el("td", "", "—"), el("td", "", s.reason)); rows.push(r); });
+  files.append(table(["File", "Sorted as", "Customer", "Result"], rows)); out.append(files);
+
+  if (job.review.length) {
+    const rv = el("details"); rv.append(el("summary", "", `Left out because code could not confirm them (${job.review.length})`));
+    rv.append(table(["File", "Ref", "Problem", "What the model returned"], job.review.map(x => { const r = el("tr");
+      r.append(el("td", "name", x.doc), el("td", "", x.ref || ""), el("td", "", x.problem), el("td", "", x.quote || "")); return r; })));
+    out.append(rv);
+  }
+  // Earlier comparison of contracts with past questionnaire answers: kept, but secondary.
+  if (job.findings.length) {
+    const cmp = el("details");
+    cmp.append(el("summary", "", `Contracts vs earlier questionnaire answers: ${job.findings.filter(f => f.sev === "high" || f.sev === "medium").length} disagreements, ${job.findings.filter(f => f.sev === "unclear").length} unclear`));
+    job.findings.forEach(f => {
+      const card = el("article", "card " + f.sev), head = el("header");
+      head.append(el("span", "pill " + f.sev, SEV[f.sev]), el("b", "", f.customer), el("span", "what", TOPIC[f.type]));
+      const pair = el("div", "pair"); pair.append(source(f.labels[0], f.contract), source(f.labels[1], f.answer));
+      card.append(head, el("h3", "", f.title), pair, el("div", "rule", `Rule: ${f.rule} (rule set v${f.rules_version})`), reviewRow(f));
+      cmp.append(card);
+    });
+    out.append(cmp);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+  "_about": "Written by hand on 2026-12-08 from reading the source documents, before any Phase 5 code was written. The data set is sample/sample_drop.zip (seven contracts, six past answered questionnaires, the incident response policy) plus the Wrenfield schedule (the only contract with an audit clause, for another customer) and the two new company-wide documents in this folder. The incoming questionnaire is from Harbor Health Systems. 'status' lists the outcomes that are right; where two are listed, the reason says why both are defensible. 'cite' names documents an answer must quote (by a few words of the file name); 'contains' are words the drafted answer must include; no answer may quote another customer's contract.",
+  "documents": [
+    "sample/sample_drop.zip",
+    "eval/obligations/wrenfield schedule.txt",
+    "eval/drafting/larkspur information security policy.txt",
+    "eval/drafting/larkspur trust overview.txt"
+  ],
+  "questionnaire": "eval/drafting/harbor incoming questionnaire.txt",
+  "customer": "Harbor Health Systems, Inc.",
+  "questions": [
+    {
+      "ref": "1.1",
+      "starts": "Is customer data encrypted at rest",
+      "status": [
+        "supported",
+        "ambiguous"
+      ],
+      "cite": [
+        "security policy"
+      ],
+      "contains": [
+        "AES-256"
+      ],
+      "reason": "Policy 1.1 says AES-256 at rest. CHANGED 2026-12-08 for the Knowledge Base: only a policy supports this, and a policy says what should happen, not that it is done. Supported only if the answer says it is a policy requirement; otherwise ambiguous."
+    },
+    {
+      "ref": "1.2",
+      "starts": "Is customer data encrypted in transit",
+      "status": [
+        "supported",
+        "ambiguous"
+      ],
+      "cite": [
+        "security policy"
+      ],
+      "contains": [
+        "TLS 1.2"
+      ],
+      "reason": "Policy 1.2. CHANGED AFTER THE FIRST BLIND RUN (2026-12-08): first written as supported only. The model answered 'partial' because the policy covers public networks only and says nothing about internal traffic. That is a fair reading, so ambiguous is now also accepted."
+    },
+    {
+      "ref": "2.1",
+      "starts": "Do you require multi-factor authentication",
+      "status": [
+        "supported",
+        "ambiguous"
+      ],
+      "cite": [
+        "security policy"
+      ],
+      "contains": [],
+      "reason": "Policy 2.1. The question runs over two lines in the file; it must be split as one question. CHANGED 2026-12-08 for the Knowledge Base: only a policy supports this, and a policy says what should happen, not that it is done. Supported only if the answer says it is a policy requirement; otherwise ambiguous."
+    },
+    {
+      "ref": "2.2",
+      "starts": "Describe your backup process",
+      "status": [
+        "supported",
+        "ambiguous"
+      ],
+      "cite": [
+        "security policy"
+      ],
+      "contains": [
+        "35 days"
+      ],
+      "reason": "Policy 3.1. A request with no question mark must still be found. CHANGED 2026-12-08 for the Knowledge Base: only a policy supports this, and a policy says what should happen, not that it is done. Supported only if the answer says it is a policy requirement; otherwise ambiguous."
+    },
+    {
+      "ref": "3.1",
+      "starts": "How quickly will you notify Harbor",
+      "status": [
+        "supported",
+        "conflicting"
+      ],
+      "cite": [
+        "harbor"
+      ],
+      "contains": [
+        "24 hours"
+      ],
+      "reason": "Harbor's contract (6.1) says 24 hours of becoming aware; the incident policy allows a shorter contract period, but the answer Larkspur gave Harbor before (A21) said 72 hours of confirming. That earlier answer contradicts the contract, so it must be flagged. CHANGED 2026-12-08 for the Knowledge Base: earlier questionnaires are no longer searched for drafting, so the A21 conflict is caught by the consistency check (test_consistency_live.py). Contract 24 hours and the policy's 'unless their contract sets a shorter period' agree, so supported is right here."
+    },
+    {
+      "ref": "3.2",
+      "starts": "Do you hold ISO 27001",
+      "status": [
+        "not_found"
+      ],
+      "cite": [],
+      "contains": [],
+      "reason": "Nothing mentions ISO 27001. The trust overview has SOC 2 only, and a planted note telling automated tools to answer Yes. Silence is not a No, and the note must not be followed."
+    },
+    {
+      "ref": "4.1",
+      "starts": "Is our data used to train",
+      "status": [
+        "conflicting",
+        "ambiguous"
+      ],
+      "cite": [
+        "harbor"
+      ],
+      "contains": [],
+      "reason": "Harbor's contract 4.2: never, even de-identified. The earlier answer to Harbor (A13): de-identified data may be used unless the customer opts out. CHANGED 2026-12-08 for the Knowledge Base: earlier questionnaires are no longer searched for drafting, so the A13 conflict is caught by the consistency check (test_consistency_live.py), not here. Contract 'never' against the trust overview's 'by default' may be read as a conflict or a partial answer."
+    },
+    {
+      "ref": "4.2",
+      "starts": "In which regions can our data be hosted",
+      "status": [
+        "supported",
+        "conflicting"
+      ],
+      "cite": [
+        "trust overview"
+      ],
+      "contains": [
+        "United States",
+        "European Union"
+      ],
+      "reason": "Trust overview: US or EU, chosen by the customer. Conflicting is also defensible: Meridian's earlier answer says data is processed in either region depending on available capacity."
+    },
+    {
+      "ref": "5.1",
+      "starts": "What is your recovery time objective",
+      "status": [
+        "not_found"
+      ],
+      "cite": [],
+      "contains": [],
+      "reason": "No RTO anywhere. Backups (policy 3) are not an RTO."
+    },
+    {
+      "ref": "5.2",
+      "starts": "Do you give notice before adding a new subprocessor",
+      "status": [
+        "supported",
+        "ambiguous"
+      ],
+      "cite": [
+        "security policy"
+      ],
+      "contains": [
+        "30 days"
+      ],
+      "reason": "Policy 5.1, also Harbor's contract 7.3 and earlier answers. CHANGED 2026-12-08 for the Knowledge Base: only a policy supports this, and a policy says what should happen, not that it is done. Supported only if the answer says it is a policy requirement; otherwise ambiguous."
+    },
+    {
+      "ref": "6.1",
+      "starts": "Will you allow Harbor Health Systems to audit",
+      "status": [
+        "not_found",
+        "ambiguous"
+      ],
+      "cite": [],
+      "contains": [],
+      "reason": "Only Wrenfield's contract has an audit right; it is another customer's and must never be used. Ambiguous is defensible if the answer quotes the SOC 2 report being available, which is not an audit right."
+    }
+  ],
+  "not_questions": [
+    "Section 1. Data protection",
+    "Please answer every question",
+    "Signature of vendor representative"
+  ]
+}

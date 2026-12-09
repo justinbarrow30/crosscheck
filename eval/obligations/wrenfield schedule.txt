@@ -1,0 +1,25 @@
+SECURITY SCHEDULE TO MASTER SERVICES AGREEMENT
+SAMPLE DOCUMENT. Fictional parties. Written for demonstration only.
+Between Larkspur Inference, Inc. ("Larkspur") and Wrenfield Insurance plc ("Customer")
+
+1.8 Definitions. "Security Incident" means any unauthorised access to, or loss or disclosure of, Customer Content.
+
+4.1 Zero Data Retention. Larkspur shall not retain Customer Content submitted to the real-time inference API after the response is returned.
+
+4.2 No Training. Larkspur shall not use Customer Content to train, fine-tune or otherwise improve any model.
+
+5.1 Data Location. Larkspur shall process and store Customer Content only in data centres located in the European Union.
+
+5.3 Encryption. Larkspur shall encrypt Customer Content at rest using AES-256 and in transit using TLS 1.2 or higher.
+
+6.1 Security Incident Notice. Larkspur shall notify Customer of any Security Incident without undue delay after becoming aware of it, by email to the security contact named in the Order Form.
+
+6.3 Delayed Notice. Larkspur may delay notice under Section 6.1 where a law enforcement agency so requests in writing.
+
+6.5 Customer Notice. Customer shall notify Larkspur within 24 hours of becoming aware of any compromise of its API credentials.
+
+7.3 Subprocessors. Larkspur shall give Customer at least 30 days' prior written notice before engaging a new Subprocessor.
+
+8.1 Audit. Customer may audit Larkspur's compliance with this Schedule once per calendar year on at least 30 days' prior written notice.
+
+9.2 Deletion on Termination. Larkspur shall delete all Customer Content within 30 days after termination of this Agreement, unless retention is required by applicable law.
