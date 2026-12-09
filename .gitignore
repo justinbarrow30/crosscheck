@@ -1,14 +1,39 @@
-# Local data: the database, stored originals, and saved model answers
+# Your settings and secrets
+.env
+*.pem
+*.key
+
+# Runtime data: documents, databases, caches, uploads (see crosscheck/config.py)
+crosscheck-data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite-journal
 workspace/
-extracted/cache/
-extracted/unreadable_replies/
-# Benchmark run folders (workspaces, caches, browser profiles); results_*.json stay
-bench/runs/
-# Recording output (video work was cancelled)
-demo/videos/
-demo/screenshots/
-# Local tool settings, Python caches
+extracted/
+
+# Generated benchmark corpora and run folders (summaries live in docs/benchmark/)
+bench/
+
+# Release builds, recordings, logs, temporary files
+release/
+dist/
+build/
+*.egg-info/
+demo/
+*.log
+*.tmp
+*.mp4
+*.webm
+
+# Local environments, tool settings, caches
+.venv/
+venv/
 .claude/
+.vscode/
+.idea/
 __pycache__/
 *.pyc
-.env
+.pytest_cache/

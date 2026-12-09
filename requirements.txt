@@ -1,7 +1,0 @@
-anthropic
-fastapi
-uvicorn
-python-multipart
-pypdf
-python-docx
-tzdata

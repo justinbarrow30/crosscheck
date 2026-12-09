@@ -1,0 +1,18 @@
+# Start:   docker compose up -d --build      then open http://localhost:8000
+# Stop:    docker compose down              (your data stays in ./crosscheck-data)
+services:
+  crosscheck:
+    build: .
+    image: crosscheck:1.0.0
+    env_file: .env
+    environment:
+      CROSSCHECK_DATA_DIR: /data      # inside the container; mapped to ./crosscheck-data below
+      CROSSCHECK_HOST: 0.0.0.0        # inside the container only; see "ports"
+      CROSSCHECK_PORT: "8000"
+    ports:
+      # 127.0.0.1: reachable from this computer only. Do not expose it to a network
+      # without adding sign-in and HTTPS (see docs/TECHNICAL_GUIDE.md).
+      - "127.0.0.1:${CROSSCHECK_PORT:-8000}:8000"
+    volumes:
+      - ./crosscheck-data:/data
+    restart: unless-stopped

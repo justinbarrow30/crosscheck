@@ -1,0 +1,9 @@
+{
+  "vendor": "Your company",
+  "incident_notice_hours": 72,
+  "retention_scope_promised": "inference",
+  "training_allowed": false,
+  "residency_regions": null,
+  "subprocessor_notice_days": 30,
+  "termination_deletion_days": 30
+}
